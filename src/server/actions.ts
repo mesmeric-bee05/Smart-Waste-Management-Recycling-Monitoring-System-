@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { ZodError } from "zod";
 import { createPoint, deactivatePoint, updatePoint } from "@/server/services/points";
 import {
@@ -11,11 +13,18 @@ import {
 } from "@/server/services/collections";
 import { updateRequest } from "@/server/services/requests";
 import { advanceSimulation } from "@/server/services/simulation";
-import { inviteUser } from "@/server/services/users";
+import {
+  changeOwnPassword,
+  inviteUser,
+  setUserActive,
+  updateUserRole,
+} from "@/server/services/users";
+import { acceptInvitation, createInvitation } from "@/server/services/invitations";
+import { allowRequest } from "@/server/rate-limit";
 import { parseScheduleDateAtNoonUtc } from "@/domain/dates";
 import { formatUtcTime } from "@/domain/date-format";
 
-export type ActionState = { ok: boolean; message: string };
+export type ActionState = { ok: boolean; message: string; link?: string };
 const initialActionState: ActionState = { ok: false, message: "" };
 
 function errorText(error: unknown) {
@@ -210,6 +219,95 @@ export async function advanceSimulationAction(
     return { ok: false, message: errorText(error) };
   }
 }
+export async function createInvitationAction(
+  _state: ActionState = initialActionState,
+  form: FormData,
+): Promise<ActionState> {
+  try {
+    const invitation = await createInvitation({
+      fullName: get(form, "fullName"),
+      email: get(form, "email"),
+      role: get(form, "role"),
+    });
+    revalidatePath("/settings");
+    return {
+      ok: true,
+      message: `Invitation created for ${invitation.email} (role ${invitation.role.toLowerCase()}, expires ${formatUtcTime(invitation.expiresAt)}). Send this single-use link through a secure channel:`,
+      link: `/signup?token=${encodeURIComponent(invitation.token)}`,
+    };
+  } catch (error) {
+    return { ok: false, message: errorText(error) };
+  }
+}
+
+export async function signupAction(
+  _state: ActionState = initialActionState,
+  form: FormData,
+): Promise<ActionState> {
+  try {
+    const requestHeaders = await headers();
+    const request = new Request("http://wasteops.local/signup", {
+      headers: new Headers(requestHeaders as unknown as HeadersInit),
+    });
+    if (!allowRequest(request, "account-signup", 8, 60_000))
+      return { ok: false, message: "Too many attempts. Wait a minute and try again." };
+    await acceptInvitation({
+      token: get(form, "token"),
+      fullName: get(form, "fullName"),
+      password: get(form, "password"),
+      confirmPassword: get(form, "confirmPassword"),
+    });
+  } catch (error) {
+    return { ok: false, message: errorText(error) };
+  }
+  redirect("/login?created=1");
+}
+
+export async function changePasswordAction(
+  _state: ActionState = initialActionState,
+  form: FormData,
+): Promise<ActionState> {
+  try {
+    await changeOwnPassword({
+      currentPassword: get(form, "currentPassword"),
+      newPassword: get(form, "newPassword"),
+      confirmPassword: get(form, "confirmPassword"),
+    });
+    return { ok: true, message: "Password updated. Other active sessions expire within 20 minutes." };
+  } catch (error) {
+    return { ok: false, message: errorText(error) };
+  }
+}
+
+export async function updateUserRoleAction(
+  _state: ActionState = initialActionState,
+  form: FormData,
+): Promise<ActionState> {
+  try {
+    await updateUserRole({ userId: get(form, "userId"), role: get(form, "role") });
+    revalidatePath("/settings");
+    return { ok: true, message: "Role updated." };
+  } catch (error) {
+    return { ok: false, message: errorText(error) };
+  }
+}
+
+export async function setUserActiveAction(
+  _state: ActionState = initialActionState,
+  form: FormData,
+): Promise<ActionState> {
+  try {
+    await setUserActive({
+      userId: get(form, "userId"),
+      isActive: get(form, "isActive") === "true",
+    });
+    revalidatePath("/settings");
+    return { ok: true, message: "Account status updated." };
+  } catch (error) {
+    return { ok: false, message: errorText(error) };
+  }
+}
+
 export async function inviteUserAction(
   _state: ActionState = initialActionState,
   form: FormData,

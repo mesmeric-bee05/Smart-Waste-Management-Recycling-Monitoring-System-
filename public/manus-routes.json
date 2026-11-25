@@ -2,6 +2,7 @@
   "routes": [
     { "path": "/", "title": "WasteOps public operations landing" },
     { "path": "/login", "title": "Staff sign in" },
+    { "path": "/signup", "title": "Accept administrator invitation" },
     { "path": "/report", "title": "Public collection request" },
     { "path": "/dashboard", "title": "Operations dashboard" },
     { "path": "/collection-points", "title": "Collection point register" },
@@ -11,6 +12,7 @@
     { "path": "/reports", "title": "Reports and exports" },
     { "path": "/telemetry", "title": "Simulated telemetry" },
     { "path": "/audit", "title": "Audit log" },
-    { "path": "/settings", "title": "Workspace settings" }
+    { "path": "/settings", "title": "Workspace settings" },
+    { "path": "/account", "title": "Your profile and password" }
   ]
 }

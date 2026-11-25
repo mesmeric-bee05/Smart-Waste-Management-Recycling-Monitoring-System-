@@ -63,6 +63,7 @@ model Organization {
   requests    CollectionRequest[]
   auditLogs   AuditLog[]
   collections Collection[]
+  invitations Invitation[]
 }
 
 model User {
@@ -84,8 +85,27 @@ model User {
   createdPoints       CollectionPoint[]   @relation("CreatedPoint")
   handledRequests     CollectionRequest[] @relation("HandledRequest")
   auditLogs           AuditLog[]
+  createdInvitations  Invitation[]        @relation("InvitationCreator")
 
   @@index([organizationId, role, isActive])
+}
+
+model Invitation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  fullName       String
+  role           Role         @default(COLLECTOR)
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdById    String       @db.Uuid
+  createdBy      User         @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, email])
+  @@index([expiresAt])
 }
 
 model CollectionPoint {

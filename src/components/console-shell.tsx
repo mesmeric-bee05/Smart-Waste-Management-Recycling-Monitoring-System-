@@ -1,28 +1,15 @@
 import { signOut } from "@/auth";
 import { Navigation } from "@/components/navigation";
+import { Breadcrumb } from "@/components/breadcrumb";
 import type { Role } from "@/generated/prisma/client";
 import { LogOut } from "lucide-react";
-
-const labels: Record<string, string> = {
-  "/dashboard": "Operations overview",
-  "/collection-points": "Collection points",
-  "/collections": "Collection operations",
-  "/recycling": "Recycling & diversion",
-  "/telemetry": "Simulated telemetry",
-  "/requests": "Community requests",
-  "/reports": "Reports & exports",
-  "/audit": "Audit trail",
-  "/settings": "Administration",
-};
 
 export async function ConsoleShell({
   children,
   actor,
-  pathname,
 }: {
   children: React.ReactNode;
   actor: { id: string; fullName: string; email: string; role: Role };
-  pathname: string;
 }) {
   async function logout() {
     "use server";
@@ -39,10 +26,7 @@ export async function ConsoleShell({
       <Navigation role={actor.role} />
       <main className="main-area">
         <header className="topbar">
-          <span className="breadcrumb">
-            Waste management <span aria-hidden="true">/</span>{" "}
-            <strong>{labels[pathname] ?? "Operations"}</strong>
-          </span>
+          <Breadcrumb />
           <div className="topbar-right">
             <span className="top-status">
               <span className="status-dot" aria-hidden="true" /> DEMO DATA

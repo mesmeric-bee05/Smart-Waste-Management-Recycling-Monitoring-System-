@@ -14,6 +14,7 @@ import {
   Settings2,
   ShieldCheck,
   Truck,
+  UserRound,
   X,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
@@ -43,6 +44,7 @@ const links = [
   { href: "/reports", label: "Reports", icon: FileBarChart2, roles: ["ADMIN", "SUPERVISOR"] },
   { href: "/audit", label: "Audit trail", icon: ShieldCheck, roles: ["ADMIN"] },
   { href: "/settings", label: "Administration", icon: Settings2, roles: ["ADMIN"] },
+  { href: "/account", label: "Your account", icon: UserRound, roles: ["ADMIN", "SUPERVISOR", "COLLECTOR"] },
 ] as const;
 
 export function Navigation({ role }: { role: Role }) {

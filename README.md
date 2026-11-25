@@ -4,7 +4,7 @@ WasteOps is a software-only operational dashboard prototype for municipal waste 
 
 ## MVP boundary
 
-The current build supports Admin, Supervisor and Collector roles; collection-point registration and deactivation; guarded collection scheduling/status changes and per-category kilograms; dashboard/recycling summaries and filters; a limited public request intake; an append-only audit stream; filtered CSV/PDF reports; Leaflet/OpenStreetMap maps; a human-reviewed straight-line route-order preview; and optional, off-by-default 3D views with text/2D alternatives.
+The current build supports Admin, Supervisor and Collector roles; single-use invitation sign-up with self-service password changes and administrator role/suspension controls; collection-point registration and deactivation; guarded collection scheduling/status changes and per-category kilograms; dashboard/recycling summaries and filters; a limited public request intake; an append-only audit stream; filtered CSV/PDF reports; Leaflet/OpenStreetMap maps; a human-reviewed straight-line route-order preview; and optional, off-by-default 3D views (shader-driven bin fill and a circular-operations orb) with text/2D alternatives.
 
 All seeded sites, users, weights, readings and vehicle pings are fictional. Telemetry and demo vehicle coordinates are marked `SIMULATED`. No physical devices, live GPS, MQTT, RFID, dispatch, road-network route optimization, email/SMS, carbon measurement, compliance filing, native mobile app or offline operation is connected. Carbon-equivalent values are provisional calculations using the illustrative `2.5 kg CO₂e/kg` factor for plastic, paper, glass and metal only; this is not a measured or independently verified outcome. See [the MVP boundary](docs/MVP-BOUNDARY.md) and [future work](docs/FUTURE-WORK.md).
 
@@ -13,7 +13,7 @@ All seeded sites, users, weights, readings and vehicle pings are fictional. Tele
 - Next.js App Router 16.4, React 19, strict TypeScript and Tailwind CSS
 - PostgreSQL 16+; Prisma ORM 7.10.1 with the `pg` driver adapter
 - Auth.js Credentials sessions, Argon2id password hashing, Zod validation, server-side RBAC and tenant filtering
-- Leaflet/OpenStreetMap, Recharts, React Three Fiber/Drei (lazy optional enhancement), `@react-pdf/renderer`
+- Leaflet/OpenStreetMap, Recharts, React Three Fiber/Drei with GLSL shader fill and spring/float motion (lazy, opt-in, reduced-motion aware), `@react-pdf/renderer`
 - Vitest, Playwright, axe-core, ESLint, Prettier, GitHub Actions and Dependabot
 
 Exact package versions are in `package.json` and `package-lock.json`. The current Auth.js v5 package is a prerelease. This software MVP is not cleared for production authentication until that dependency is replaced with a supported stable release or an approved identity provider, the deployment checklist is completed, and a security review is signed off.
@@ -78,7 +78,15 @@ The browser suite needs a migrated and seeded disposable PostgreSQL database, th
 
 ## Key routes
 
-Public: `/` (operations overview), `/login` (invitation-only staff sign-in), `/report` (resident request). Staff accounts are created by an organization administrator; public self-registration is disabled. Authenticated: `/dashboard`, `/collection-points`, `/collections`, `/recycling`, `/telemetry`, `/requests`, `/reports`, `/audit` (Admin only) and `/settings` (Admin only). APIs include `POST /api/requests`, authorized `GET /api/reports/export`, simulation controls and the non-sensitive `/api/health`. Page routes are listed in `public/manus-routes.json`; APIs are intentionally excluded from that page manifest.
+Public: `/` (operations overview), `/login` (staff sign-in), `/signup` (invitation redemption), `/report` (resident request). Staff accounts are created only from an administrator invitation; there is no public self-registration. Authenticated: `/dashboard`, `/collection-points`, `/collections`, `/recycling`, `/telemetry`, `/requests`, `/reports`, `/audit` (Admin only), `/settings` (Admin only) and `/account` (profile and password change for every role). APIs include `POST /api/requests`, authorized `GET /api/reports/export`, simulation controls and the non-sensitive `/api/health`. Page routes are listed in `public/manus-routes.json`; APIs are intentionally excluded from that page manifest.
+
+## Sign-up, invitations and accounts
+
+1. An Administrator opens **Administration → Invite team member**, enters the person's name, work email and role, and copies the generated single-use link.
+2. The invited person opens `/signup?token=…`, confirms their name and creates a password of at least 12 characters (letters and a number). The token is stored only as a SHA-256 hash, expires after 7 days and is burned on first redemption; every attempt is rate-limited and audited.
+3. The new account is active immediately with the invited role. Anyone can open `/account` to change their password; Administrators can change roles or suspend accounts in **Administration**, with protection against removing the last active administrator or locking themselves out.
+
+Invitations require migration `20261125120000_invitations`; apply it with `npm run db:deploy` before starting the application.
 
 ## Environment
 

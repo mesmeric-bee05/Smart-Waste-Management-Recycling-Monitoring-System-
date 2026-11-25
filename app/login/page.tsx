@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, LockKeyhole, Recycle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, LockKeyhole, Recycle, ShieldCheck } from "lucide-react";
 import { auth } from "@/auth";
 import { LoginForm } from "@/components/login-form";
 
 export const metadata: Metadata = { title: "Staff sign in" };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ created?: string }>;
+}) {
   const session = await auth();
   if (session?.user?.id) redirect("/dashboard");
+  const params = await searchParams;
+  const created = params.created === "1";
 
   return (
     <div className="signin-page">
@@ -36,13 +42,26 @@ export default async function LoginPage() {
             Continue with the organization-issued account provided by your administrator.
           </p>
 
+          {created && (
+            <p className="signin-success" role="status">
+              <CheckCircle2 size={16} aria-hidden="true" /> Account created. Sign in with your new password.
+            </p>
+          )}
+
           <LoginForm />
+
+          <p className="signin-signup-link">
+            <span>Have an invitation?</span>
+            <Link href="/signup">
+              Create your account <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </p>
 
           <div className="signin-access-note">
             <ShieldCheck size={17} aria-hidden="true" />
             <p>
-              <strong>Invitation-only access.</strong> Staff accounts are created by your organization
-              administrator; there is no public self-sign-up.
+              <strong>Invitation-only access.</strong> Staff accounts are created from an administrator
+              invitation; there is no public self-sign-up.
             </p>
           </div>
 

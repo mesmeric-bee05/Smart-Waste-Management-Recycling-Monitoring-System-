@@ -4,6 +4,7 @@ import { formatUtcDateTime, formatUtcTime } from "@/domain/date-format";
 import { getDashboardData, wasteCategories, type DashboardFilters } from "@/server/services/queries";
 import { PageHeading } from "@/components/page-heading";
 import { OverviewCharts } from "@/components/overview-charts";
+import { KpiOrb } from "@/components/kpi-orb";
 
 function Kpi({
   label,
@@ -216,6 +217,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         </section>
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <KpiOrb
+          totalKg={kpis.totalKg}
+          recoveryShare={kpis.eligibleCategorySharePct}
+          completed={kpis.completed}
+        />
       </div>
       {data.actor.role === "ADMIN" && (
         <div className="dashboard-grid-secondary">

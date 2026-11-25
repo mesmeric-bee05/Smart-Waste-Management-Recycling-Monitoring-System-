@@ -1877,6 +1877,208 @@ a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.signin-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border: 1px solid #bfe8d0;
+  border-radius: 9px;
+  background: #ecfaf2;
+  color: #176342;
+  font-size: 11px;
+  font-weight: 600;
+}
+.signin-success svg {
+  flex: none;
+}
+.signin-signup-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 16px 0 0;
+  color: #6c7c76;
+  font-size: 10px;
+}
+.signin-signup-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #11695e;
+  font-weight: 680;
+}
+.signin-signup-link a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.invitation-summary {
+  margin-bottom: 18px;
+  padding: 12px 13px;
+  border: 1px solid #dbeae3;
+  border-radius: 10px;
+  background: #f7fbf8;
+}
+.invitation-summary p {
+  margin: 8px 0 0;
+  color: #556861;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.signup-empty p {
+  margin: 0 0 8px;
+  color: #5c6f68;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.signup-empty .feedback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.invite-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid #f0dca8;
+  border-radius: 10px;
+  background: #fffaef;
+}
+.invite-link p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.invite-link input {
+  min-width: 240px;
+  flex: 1;
+  border: 1px solid #d8e2dc;
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: #fff;
+  color: #27443c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+.user-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.inline-form select {
+  min-height: 32px;
+  border: 1px solid #cbd8d2;
+  border-radius: 7px;
+  padding: 4px 7px;
+  background: #fff;
+  font-size: 10px;
+}
+.inline-form .button {
+  min-height: 32px;
+  padding-inline: 9px;
+  font-size: 10px;
+}
+.inline-form .feedback {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 10px;
+}
+.profile-panel {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px;
+}
+.profile-avatar {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #d6f1eb, #a9e0d1);
+  color: #0c5a50;
+  font-size: 18px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+.orb-panel {
+  overflow: hidden;
+}
+.orb-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 200px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #164c43, #0b2b27 70%);
+  padding: 14px 18px;
+}
+.orb-stage canvas {
+  border-radius: 10px;
+}
+.orb-fallback {
+  display: flex;
+  height: 170px;
+  align-items: flex-end;
+  padding: 18px;
+  border: 1px solid rgba(163, 230, 210, 0.24);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 20%, rgba(52, 211, 153, 0.22), transparent 60%);
+}
+.orb-fallback span {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #a7f3d0);
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.55);
+}
+.orb-stats {
+  display: grid;
+  gap: 10px;
+}
+.orb-stats div {
+  padding: 10px 12px;
+  border: 1px solid rgba(178, 226, 213, 0.16);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.orb-stats span {
+  display: block;
+  color: #a7c9bf;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.orb-stats strong {
+  display: block;
+  margin-top: 3px;
+  color: #eafaf4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 760px) {
+  .orb-stage {
+    grid-template-columns: 1fr;
+  }
+  .orb-fallback {
+    height: 130px;
+  }
+}
+
 .signin-boundary-note {
   margin: 18px 0 0;
   color: #77847f;

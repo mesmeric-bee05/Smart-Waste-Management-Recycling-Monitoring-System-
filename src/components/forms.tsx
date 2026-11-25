@@ -1,14 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
-import { Activity, Archive, Check, Edit3, Plus, UserPlus } from "lucide-react";
+import { Activity, Archive, Check, Edit3, KeyRound, Plus, UserPlus, UserX } from "lucide-react";
 import type { CollectionPoint, CollectionStatus, Role, User } from "@/generated/prisma/client";
 import {
   advanceSimulationAction,
   completeCollectionAction,
+  createInvitationAction,
   createPointAction,
   deactivatePointAction,
   inviteUserAction,
+  setUserActiveAction,
+  updateUserRoleAction,
   markCollectionExceptionAction,
   rejectRequestAction,
   scheduleCollectionAction,
@@ -470,6 +473,108 @@ export function SimulationControl() {
       </button>
       <Feedback state={state} />
     </form>
+  );
+}
+
+export function InvitationForm() {
+  const [state, action, pending] = useActionState(createInvitationAction, blank);
+  const absoluteLink =
+    state.link && typeof window !== "undefined" ? `${window.location.origin}${state.link}` : state.link;
+  return (
+    <details className="panel" open={Boolean(state.link)}>
+      <summary className="panel-head" style={{ cursor: "pointer", listStyle: "none" }}>
+        <strong className="panel-title">
+          <UserPlus size={15} style={{ verticalAlign: "-3px", marginRight: 7 }} />
+          Invite team member
+        </strong>
+        <span className="muted" style={{ fontSize: 11 }}>
+          Single-use link · expires in 7 days
+        </span>
+      </summary>
+      <div className="panel-body">
+        <form action={action}>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="invite-name">Full name</label>
+              <input id="invite-name" name="fullName" required minLength={2} maxLength={80} />
+            </div>
+            <div className="field">
+              <label htmlFor="invite-email">Work email</label>
+              <input id="invite-email" name="email" type="email" required maxLength={254} />
+            </div>
+            <div className="field">
+              <label htmlFor="invite-role">Role</label>
+              <select id="invite-role" name="role" defaultValue="COLLECTOR">
+                <option value="COLLECTOR">Collector</option>
+                <option value="SUPERVISOR">Supervisor</option>
+                <option value="ADMIN">Administrator</option>
+              </select>
+              <span className="field-help">The new member chooses their own password when redeeming.</span>
+            </div>
+          </div>
+          <div className="form-actions">
+            <button className="button button-primary" type="submit" disabled={pending}>
+              <KeyRound size={14} />
+              {pending ? "Creating invitation…" : "Create invitation link"}
+            </button>
+          </div>
+          <Feedback state={state} />
+        </form>
+        {state.link && (
+          <div className="invite-link">
+            <p className="field-help">
+              Copy this link now — it is shown once and cannot be recovered. Deliver it through an
+              organization-approved secure channel.
+            </p>
+            <input readOnly value={absoluteLink ?? state.link} aria-label="Invitation link" />
+            <a className="button" href={state.link} target="_blank" rel="noreferrer">
+              Open sign-up page
+            </a>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function UserAccountControls({
+  userId,
+  role,
+  isActive,
+  isSelf,
+}: {
+  userId: string;
+  role: Role;
+  isActive: boolean;
+  isSelf: boolean;
+}) {
+  const [roleState, roleAction, rolePending] = useActionState(updateUserRoleAction, blank);
+  const [activeState, activeAction, activePending] = useActionState(setUserActiveAction, blank);
+  if (isSelf) return <span className="muted">Your account</span>;
+  return (
+    <div className="user-controls">
+      <form action={roleAction} className="inline-form">
+        <input type="hidden" name="userId" value={userId} />
+        <select name="role" defaultValue={role} aria-label="Account role">
+          <option value="COLLECTOR">Collector</option>
+          <option value="SUPERVISOR">Supervisor</option>
+          <option value="ADMIN">Administrator</option>
+        </select>
+        <button className="button" type="submit" disabled={rolePending}>
+          {rolePending ? "Saving…" : "Set role"}
+        </button>
+        <Feedback state={roleState} />
+      </form>
+      <form action={activeAction} className="inline-form">
+        <input type="hidden" name="userId" value={userId} />
+        <input type="hidden" name="isActive" value={isActive ? "false" : "true"} />
+        <button className={isActive ? "button button-danger" : "button"} type="submit" disabled={activePending}>
+          {isActive ? <UserX size={13} /> : <UserPlus size={13} />}
+          {activePending ? "Saving…" : isActive ? "Suspend" : "Reactivate"}
+        </button>
+        <Feedback state={activeState} />
+      </form>
+    </div>
   );
 }
 

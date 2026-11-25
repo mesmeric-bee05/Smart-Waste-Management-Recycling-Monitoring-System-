@@ -1,17 +1,19 @@
 import { Users, UserCog } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { getUsers } from "@/server/services/queries";
-import { InviteUserForm } from "@/components/forms";
+import { requirePageActor } from "@/server/authorization";
+import { InvitationForm, UserAccountControls } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
 
 export default async function SettingsPage() {
+  const actor = await requirePageActor(["ADMIN"]);
   const users = await getUsers();
   return (
     <>
       <PageHeading
         eyebrow="Access control"
         title="Administration"
-        description="Manage invited staff accounts and least-privilege roles. Public self-registration and customer-facing account creation are disabled."
+        description="Invite staff with single-use links, manage least-privilege roles and suspend access. New members set their own password when they accept the invitation."
         actions={
           <span className="badge badge-neutral">
             <UserCog size={12} />
@@ -19,14 +21,13 @@ export default async function SettingsPage() {
           </span>
         }
       />
-      <InviteUserForm />
+      <InvitationForm />
       <section className="panel" style={{ marginTop: 14 }}>
         <div className="panel-head">
           <div>
             <h2 className="panel-title">Team accounts</h2>
             <p className="panel-subtitle">
-              Role changes require an administrator; account deletion is intentionally unavailable in this
-              MVP.
+              Role changes and suspensions are audited. You cannot change or suspend your own account.
             </p>
           </div>
           <span className="badge badge-neutral">
@@ -43,6 +44,7 @@ export default async function SettingsPage() {
                 <th>Role</th>
                 <th>Status</th>
                 <th>Last sign-in</th>
+                <th>Access controls</th>
               </tr>
             </thead>
             <tbody>
@@ -69,11 +71,19 @@ export default async function SettingsPage() {
                       <span className="muted">Never</span>
                     )}
                   </td>
+                  <td>
+                    <UserAccountControls
+                      userId={user.id}
+                      role={user.role}
+                      isActive={user.isActive}
+                      isSelf={user.id === actor.id}
+                    />
+                  </td>
                 </tr>
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="empty-state">
+                  <td colSpan={6} className="empty-state">
                     No team accounts found.
                   </td>
                 </tr>
@@ -85,9 +95,9 @@ export default async function SettingsPage() {
       <div className="simulation-banner" style={{ marginTop: 14 }}>
         <span className="badge badge-amber">SECURITY NOTE</span>
         <span>
-          Temporary passwords are never emailed by this software. Share them through an organization-approved
-          secure channel and rotate them using the organization’s supported identity lifecycle before
-          production rollout. MFA, SSO, bulk import and self-service resets are future-phase work.
+          Invitation links are single-use, expire after 7 days and are stored only as SHA-256 hashes. This
+          software never emails passwords. MFA, SSO, bulk import and self-service password reset are
+          future-phase work; administer them through your organization’s identity provider.
         </span>
       </div>
     </>
