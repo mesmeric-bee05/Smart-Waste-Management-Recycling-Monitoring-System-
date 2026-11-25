@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const DEFAULT_FRAME_ANCESTORS = "'self' https://*.agent37.app https://*.manus.computer";
+const DEFAULT_FRAME_ANCESTORS =
+  "'self' https://*.agent37.app https://*.manus.computer https://*.freebuff.site";
 
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");

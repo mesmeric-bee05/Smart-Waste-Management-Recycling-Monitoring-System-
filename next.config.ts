@@ -20,7 +20,13 @@ const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
-  allowedDevOrigins: ["localhost", "127.0.0.1", ...extraDevOrigins],
+  allowedDevOrigins: [
+    "localhost",
+    "127.0.0.1",
+    "*.freebuff.site",
+    "*.agent37.app",
+    ...extraDevOrigins,
+  ],
   output: "standalone",
   serverExternalPackages: ["argon2", "@prisma/client", "@prisma/adapter-pg", "pg"],
   poweredByHeader: false,
