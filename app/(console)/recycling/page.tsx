@@ -2,8 +2,10 @@ import { Recycle, Weight } from "lucide-react";
 import { getDashboardData } from "@/server/services/queries";
 import { PageHeading } from "@/components/page-heading";
 import { OverviewCharts } from "@/components/overview-charts";
+import { requirePageActor } from "@/server/authorization";
 
 export default async function RecyclingPage() {
+  await requirePageActor(["ADMIN", "SUPERVISOR"]);
   const data = await getDashboardData();
   return (
     <>

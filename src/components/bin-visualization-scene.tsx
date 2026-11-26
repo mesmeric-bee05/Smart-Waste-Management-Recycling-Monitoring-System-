@@ -88,6 +88,8 @@ function Bin({ fillPct, reducedMotion }: { fillPct: number; reducedMotion: boole
           metalness={0.08}
           transparent
           opacity={0.24}
+          // A transparent shell must not write depth, or it hides the shader fill inside it.
+          depthWrite={false}
           side={THREE.DoubleSide}
         />
       </mesh>

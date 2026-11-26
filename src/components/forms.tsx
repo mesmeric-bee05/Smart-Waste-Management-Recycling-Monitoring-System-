@@ -54,7 +54,7 @@ function PointFields({ point }: { point?: CollectionPoint }) {
             required
             minLength={2}
             maxLength={24}
-            pattern="[A-Za-z0-9_-]+"
+            pattern="[A-Za-z0-9_\-]+"
           />
         </div>
         <div className="field">
