@@ -51,6 +51,16 @@ describe("Auth.js cookie policy", () => {
     );
   });
 
+  it("tolerates a local development .env during the build phase only", () => {
+    expect(() =>
+      resolveAuthCookiePolicy({
+        NODE_ENV: "production",
+        AUTH_COOKIE_SECURE: "false",
+        NEXT_PHASE: "phase-production-build",
+      }),
+    ).not.toThrow();
+  });
+
   it("never permits SameSite=None without Secure", () => {
     expect(
       resolveAuthCookiePolicy({

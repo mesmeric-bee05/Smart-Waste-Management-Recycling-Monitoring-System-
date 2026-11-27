@@ -40,13 +40,19 @@ export default async function AuditPage() {
             <tbody>
               {events.map((event) => (
                 <tr key={event.id}>
-                  <td className="mono">{formatUtcDateTime(event.createdAt)}</td>
-                  <td>{event.actor?.fullName ?? <span className="muted">Public / system</span>}</td>
-                  <td>
+                  <td data-label="Timestamp" className="mono">
+                    {formatUtcDateTime(event.createdAt)}
+                  </td>
+                  <td data-label="Actor">
+                    {event.actor?.fullName ?? <span className="muted">Public / system</span>}
+                  </td>
+                  <td data-label="Action">
                     <span className="badge badge-neutral">{event.action}</span>
                   </td>
-                  <td>{event.entityType}</td>
-                  <td className="mono muted">{event.entityId?.slice(0, 8) ?? "—"}</td>
+                  <td data-label="Entity">{event.entityType}</td>
+                  <td data-label="Reference" className="mono muted">
+                    {event.entityId?.slice(0, 8) ?? "—"}
+                  </td>
                 </tr>
               ))}
               {events.length === 0 && (

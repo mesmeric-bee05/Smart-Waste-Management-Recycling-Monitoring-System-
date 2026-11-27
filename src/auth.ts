@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import * as argon2 from "argon2";
+import { randomBytes } from "node:crypto";
 import { loginSchema } from "@/domain/schemas";
 import { prisma } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -9,10 +10,53 @@ import { buildAuthCookieOverrides, resolveAuthCookiePolicy } from "@/server/auth
 
 const authCookiePolicy = resolveAuthCookiePolicy(process.env);
 const validRoles = ["ADMIN", "SUPERVISOR", "COLLECTOR"] as const;
+const ARGON2_OPTIONS = {
+  type: argon2.argon2id,
+  memoryCost: 19456,
+  timeCost: 2,
+  parallelism: 1,
+} as const;
+
+const authSecret = process.env.AUTH_SECRET;
+// Auth.js builds callback/redirect URLs from the request Host header unless the
+// public origin is pinned. In production we require AUTH_URL and stop trusting
+// Host entirely, so a forged Host header cannot move a callback URL.
+const authUrl = process.env.AUTH_URL?.trim();
+if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build" && !authUrl)
+  throw new Error(
+    "AUTH_URL must be set to the public origin (for example https://wasteops.example.com) in production.",
+  );
+if (authUrl && !/^https?:\/\/[^/\s]+$/i.test(authUrl))
+  throw new Error("AUTH_URL must be an absolute http(s) origin without a path.");
+// Fail closed on a weak signing secret outside the build phase (the build uses a throwaway value).
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.NEXT_PHASE !== "phase-production-build" &&
+  (!authSecret || authSecret.length < 32)
+)
+  throw new Error("AUTH_SECRET must be set to at least 32 characters in production.");
+
+// A throwaway hash keeps sign-in timing similar when the account does not exist,
+// so response times do not reveal which emails are registered.
+let dummyPasswordHash: Promise<string> | undefined;
+function dummyHash() {
+  dummyPasswordHash ??= argon2.hash(randomBytes(32).toString("hex"), ARGON2_OPTIONS);
+  return dummyPasswordHash;
+}
+
+async function verifyPassword(hash: string, password: string) {
+  try {
+    return await argon2.verify(hash, password);
+  } catch {
+    return false;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  trustHost: true,
-  secret: process.env.AUTH_SECRET,
+  // Left to Auth.js on purpose: it trusts the host only when AUTH_URL (or an
+  // explicit opt-in) is present, and rejects requests otherwise. The proxy also
+  // enforces ALLOWED_HOSTS when a deployment configures it.
+  secret: authSecret,
   session: { strategy: "jwt", maxAge: 20 * 60, updateAge: 5 * 60 },
   pages: { signIn: "/login" },
   cookies: buildAuthCookieOverrides(authCookiePolicy),
@@ -21,7 +65,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { email: {}, password: { type: "password" } },
       async authorize(rawCredentials, request) {
         const requestLike = new Request("http://wasteops.local/auth", { headers: request.headers });
-        if (!allowRequest(requestLike, "auth-login", 12, 60_000)) return null;
+        if (!(await allowRequest(requestLike, "auth-login", 12, 60_000))) return null;
         // Auth.js includes callback/CSRF fields in the full form payload; validate only credential fields.
         const parsed = loginSchema.safeParse({
           email: rawCredentials?.email,
@@ -42,15 +86,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             lockedUntil: true,
           },
         });
-        if (!user || !user.isActive) return null;
-        if (user.lockedUntil && user.lockedUntil > new Date()) return null;
-        let valid = false;
-        try {
-          valid = await argon2.verify(user.passwordHash, parsed.data.password);
-        } catch {
-          valid = false;
+        if (!user || !user.isActive) {
+          await verifyPassword(await dummyHash(), parsed.data.password);
+          return null;
         }
-        if (!valid) {
+        if (user.lockedUntil && user.lockedUntil > new Date()) return null;
+        if (!(await verifyPassword(user.passwordHash, parsed.data.password))) {
           await prisma.$transaction(async (tx) => {
             const updated = await tx.user.update({
               where: { id: user.id },

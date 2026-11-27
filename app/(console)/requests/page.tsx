@@ -60,13 +60,13 @@ export default async function RequestsPage() {
             <tbody>
               {requests.map((request) => (
                 <tr key={request.id}>
-                  <td>
+                  <td data-label="Status">
                     <span className={`badge ${tones[request.status] ?? "badge-neutral"}`}>
                       {request.status}
                     </span>
                   </td>
-                  <td>{formatUtcDateTime(request.createdAt)}</td>
-                  <td>
+                  <td data-label="Received">{formatUtcDateTime(request.createdAt)}</td>
+                  <td data-label="Point">
                     {request.point ? (
                       <>
                         <strong>{request.point.code}</strong>
@@ -77,7 +77,7 @@ export default async function RequestsPage() {
                       <span className="muted">Not specified</span>
                     )}
                   </td>
-                  <td style={{ maxWidth: 360 }}>
+                  <td data-label="Request details" style={{ maxWidth: 360 }}>
                     <strong>{request.requesterName || "Anonymous"}</strong>
                     {request.contactEmail && (
                       <>
@@ -92,7 +92,7 @@ export default async function RequestsPage() {
                       <span className="field-help">Note: {request.resolutionNote}</span>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <RequestControls requestId={request.id} status={request.status} />
                   </td>
                 </tr>

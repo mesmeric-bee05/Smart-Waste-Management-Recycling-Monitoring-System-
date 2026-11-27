@@ -14,7 +14,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 12_000;
 const NO_STORE = { "Cache-Control": "no-store" };
-const BOOTSTRAP_RATE_LIMIT_REQUEST = new Request("http://wasteops.local/admin/bootstrap");
 
 async function readBoundedText(request: Request): Promise<string | null> {
   const reader = request.body?.getReader();
@@ -47,7 +46,7 @@ function unavailable() {
 export async function POST(request: Request) {
   const expectedToken = process.env.WASTEOPS_FIRST_ADMIN_BOOTSTRAP_TOKEN;
   if (process.env.NODE_ENV !== "production") return unavailable();
-  if (!allowRequest(BOOTSTRAP_RATE_LIMIT_REQUEST, "first-admin-bootstrap", 5, 60_000))
+  if (!(await allowRequest(request, "first-admin-bootstrap", 5, 60_000)))
     return NextResponse.json(
       { error: "Bootstrap is temporarily unavailable." },
       { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } },

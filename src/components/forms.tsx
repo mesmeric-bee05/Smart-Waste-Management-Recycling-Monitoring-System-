@@ -187,7 +187,11 @@ export function EditPointForm({ point }: { point: CollectionPoint }) {
         <Edit3 size={13} />
         Edit
       </summary>
-      <form action={action} className="panel" style={{ padding: 12, marginTop: 8, minWidth: 280 }}>
+      <form
+        action={action}
+        className="panel"
+        style={{ padding: 12, marginTop: 8, minWidth: "min(280px, 100%)" }}
+      >
         <input type="hidden" name="pointId" value={point.id} />
         <PointFields point={point} />
         {point.locationSource === "SIMULATED" && (
@@ -349,7 +353,11 @@ export function CollectionControls({
         <summary className="button" style={{ display: "inline-flex" }}>
           Record completion
         </summary>
-        <form action={completeAction} className="panel" style={{ padding: 12, marginTop: 8, minWidth: 250 }}>
+        <form
+          action={completeAction}
+          className="panel"
+          style={{ padding: 12, marginTop: 8, minWidth: "min(250px, 100%)" }}
+        >
           <input type="hidden" name="collectionId" value={id} />
           <p className="muted" style={{ marginTop: 0, fontSize: 10 }}>
             Weights are in kilograms. Enter all materials recorded.
@@ -568,7 +576,11 @@ export function UserAccountControls({
       <form action={activeAction} className="inline-form">
         <input type="hidden" name="userId" value={userId} />
         <input type="hidden" name="isActive" value={isActive ? "false" : "true"} />
-        <button className={isActive ? "button button-danger" : "button"} type="submit" disabled={activePending}>
+        <button
+          className={isActive ? "button button-danger" : "button"}
+          type="submit"
+          disabled={activePending}
+        >
           {isActive ? <UserX size={13} /> : <UserPlus size={13} />}
           {activePending ? "Saving…" : isActive ? "Suspend" : "Reactivate"}
         </button>

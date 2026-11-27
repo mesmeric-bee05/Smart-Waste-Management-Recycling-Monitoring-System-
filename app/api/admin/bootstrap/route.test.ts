@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "node:crypto";
 
 const { allowRequestMock, bootstrapMock } = vi.hoisted(() => ({
-  allowRequestMock: vi.fn<(request: Request, scope: string, maximum: number, windowMs: number) => boolean>(
-    () => true,
-  ),
+  allowRequestMock: vi.fn<
+    (request: Request, scope: string, maximum: number, windowMs: number) => Promise<boolean>
+  >(async () => true),
   bootstrapMock: vi.fn(),
 }));
 
@@ -55,7 +55,7 @@ describe("POST /api/admin/bootstrap", () => {
     vi.stubEnv("NODE_ENV", "production");
     process.env.WASTEOPS_FIRST_ADMIN_BOOTSTRAP_TOKEN = token;
     bootstrapMock.mockResolvedValue({ userId: "created-user" });
-    allowRequestMock.mockReturnValue(true);
+    allowRequestMock.mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -73,14 +73,14 @@ describe("POST /api/admin/bootstrap", () => {
     expect(bootstrapMock).not.toHaveBeenCalled();
   });
 
-  it("requires the bearer token and applies an address-independent process limit", async () => {
+  it("requires the bearer token and applies a client-address limit", async () => {
     const response = await POST(makeRequest());
 
     expect(response.status).toBe(404);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(allowRequestMock).toHaveBeenCalledWith(expect.any(Request), "first-admin-bootstrap", 5, 60_000);
     const limiterRequest = allowRequestMock.mock.calls.at(0)?.[0];
-    expect(limiterRequest?.headers.get("x-forwarded-for")).toBeNull();
+    expect(limiterRequest?.url).toBe("https://wasteops.example/api/admin/bootstrap");
     expect(bootstrapMock).not.toHaveBeenCalled();
   });
 
@@ -126,7 +126,7 @@ describe("POST /api/admin/bootstrap", () => {
   });
 
   it("fails closed when the rate ceiling is exceeded", async () => {
-    allowRequestMock.mockReturnValueOnce(false);
+    allowRequestMock.mockResolvedValueOnce(false);
     const response = await POST(makeRequest({ authorization: `Bearer ${token}` }));
 
     expect(response.status).toBe(429);

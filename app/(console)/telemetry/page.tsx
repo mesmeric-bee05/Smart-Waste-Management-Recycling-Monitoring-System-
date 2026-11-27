@@ -109,14 +109,16 @@ export default async function TelemetryPage() {
                 const reading = point.readings[0];
                 return (
                   <tr key={point.id}>
-                    <td>
+                    <td data-label="Point">
                       <strong>{point.code}</strong>
                       <br />
                       <span className="muted">{point.name}</span>
                     </td>
-                    <td className="mono">{reading ? `${reading.fillPct}%` : "—"}</td>
-                    <td>{reading?.source ?? "—"}</td>
-                    <td>
+                    <td data-label="Fill level" className="mono">
+                      {reading ? `${reading.fillPct}%` : "—"}
+                    </td>
+                    <td data-label="Source">{reading?.source ?? "—"}</td>
+                    <td data-label="Quality">
                       {reading ? (
                         <span
                           className={`badge ${reading.qualityStatus === "STALE" ? "badge-amber" : "badge-green"}`}
@@ -127,8 +129,8 @@ export default async function TelemetryPage() {
                         "—"
                       )}
                     </td>
-                    <td>{reading ? formatUtcDateTime(reading.recordedAt) : "—"}</td>
-                    <td>
+                    <td data-label="Sample time">{reading ? formatUtcDateTime(reading.recordedAt) : "—"}</td>
+                    <td data-label="Simulated">
                       {reading?.isSimulated ? <span className="badge badge-simulated">SIMULATED</span> : "—"}
                     </td>
                   </tr>
@@ -170,16 +172,16 @@ export default async function TelemetryPage() {
                 const ping = vehicle.pings[0];
                 return (
                   <tr key={vehicle.id}>
-                    <td>
+                    <td data-label="Vehicle">
                       <strong>{vehicle.code}</strong>
                       <br />
                       <span className="muted">{vehicle.label}</span>
                     </td>
-                    <td className="mono">
+                    <td data-label="Coordinate" className="mono">
                       {ping ? `${ping.latitude.toFixed(5)}, ${ping.longitude.toFixed(5)}` : "—"}
                     </td>
-                    <td>{ping?.source ?? "—"}</td>
-                    <td>
+                    <td data-label="Source">{ping?.source ?? "—"}</td>
+                    <td data-label="Quality">
                       {ping ? (
                         <span
                           className={`badge ${ping.qualityStatus === "STALE" ? "badge-amber" : "badge-simulated"}`}
@@ -190,7 +192,7 @@ export default async function TelemetryPage() {
                         "No sample"
                       )}
                     </td>
-                    <td>{ping ? formatUtcDateTime(ping.recordedAt) : "—"}</td>
+                    <td data-label="Sample time">{ping ? formatUtcDateTime(ping.recordedAt) : "—"}</td>
                   </tr>
                 );
               })}

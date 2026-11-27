@@ -6,11 +6,7 @@ import { SignupForm } from "@/components/signup-form";
 
 export const metadata: Metadata = { title: "Accept invitation" };
 
-export default async function SignupPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const params = await searchParams;
   const invitation = await getInvitationPreview(params.token);
 
@@ -50,11 +46,7 @@ export default async function SignupPage({
                   {invitation.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC.
                 </p>
               </div>
-              <SignupForm
-                token={params.token!}
-                defaultName={invitation.fullName}
-                email={invitation.email}
-              />
+              <SignupForm token={params.token!} defaultName={invitation.fullName} email={invitation.email} />
             </>
           ) : (
             <div className="signup-empty">

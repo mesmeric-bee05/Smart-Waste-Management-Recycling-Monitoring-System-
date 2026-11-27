@@ -7,11 +7,7 @@ import { LoginForm } from "@/components/login-form";
 
 export const metadata: Metadata = { title: "Staff sign in" };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ created?: string }>;
-}) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
   const session = await auth();
   if (session?.user?.id) redirect("/dashboard");
   const params = await searchParams;

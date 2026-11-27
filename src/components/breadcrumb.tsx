@@ -19,7 +19,9 @@ export function Breadcrumb() {
   const pathname = usePathname();
   return (
     <span className="breadcrumb">
-      Waste management <span aria-hidden="true">/</span>{" "}
+      <span className="breadcrumb-prefix">
+        Waste management <span aria-hidden="true">/</span>{" "}
+      </span>
       <strong>{labels[pathname] ?? "Operations"}</strong>
     </span>
   );

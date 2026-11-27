@@ -50,28 +50,28 @@ export default async function SettingsPage() {
             <tbody>
               {users.map((user) => (
                 <tr key={user.id}>
-                  <td>
+                  <td data-label="Name">
                     <strong>{user.fullName}</strong>
                   </td>
-                  <td>{user.email}</td>
-                  <td>
+                  <td data-label="Email">{user.email}</td>
+                  <td data-label="Role">
                     <span className="badge badge-neutral">{user.role}</span>
                   </td>
-                  <td>
+                  <td data-label="Status">
                     {user.isActive ? (
                       <span className="badge badge-green">Active</span>
                     ) : (
                       <span className="badge badge-red">Suspended</span>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Last sign-in">
                     {user.lastLoginAt ? (
                       formatUtcDateTime(user.lastLoginAt)
                     ) : (
                       <span className="muted">Never</span>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Access controls">
                     <UserAccountControls
                       userId={user.id}
                       role={user.role}

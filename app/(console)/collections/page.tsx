@@ -88,7 +88,7 @@ export default async function CollectionsPage() {
                 const weight = collection.materials.reduce((sum, item) => sum + item.weightKg, 0);
                 return (
                   <tr key={collection.id}>
-                    <td>
+                    <td data-label="Status">
                       <span className={`badge ${statusTone[collection.status] ?? "badge-neutral"}`}>
                         {collection.status.replaceAll("_", " ")}
                       </span>
@@ -98,7 +98,7 @@ export default async function CollectionsPage() {
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Schedule">
                       {formatUtcDate(collection.scheduledAt)}
                       <br />
                       <span className="field-help">
@@ -107,18 +107,20 @@ export default async function CollectionsPage() {
                           : `Created ${formatUtcDate(collection.createdAt)}`}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Collection point">
                       <strong>{collection.point.code}</strong>
                       <br />
                       <span className="muted">
                         {collection.point.name} · {collection.point.zone}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Assigned to">
                       {collection.assignedCollector?.fullName ?? <span className="muted">Unassigned</span>}
                     </td>
-                    <td className="mono">{weight ? `${weight.toFixed(1)} kg` : "—"}</td>
-                    <td>
+                    <td data-label="Recorded weight" className="mono">
+                      {weight ? `${weight.toFixed(1)} kg` : "—"}
+                    </td>
+                    <td data-label="Actions">
                       <CollectionControls id={collection.id} status={collection.status} role={actor.role} />
                     </td>
                   </tr>

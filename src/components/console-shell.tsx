@@ -36,12 +36,8 @@ export async function ConsoleShell({
                 {initials}
               </span>
               <span>
-                <span className="user-name" style={{ display: "block" }}>
-                  {actor.fullName}
-                </span>
-                <span className="user-role" style={{ display: "block" }}>
-                  {actor.role.toLowerCase()}
-                </span>
+                <span className="user-name">{actor.fullName}</span>
+                <span className="user-role">{actor.role.toLowerCase()}</span>
               </span>
             </div>
             <form action={logout}>

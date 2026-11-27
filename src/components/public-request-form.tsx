@@ -15,6 +15,8 @@ export function PublicRequestForm() {
       requesterName: String(form.get("name") ?? ""),
       contactEmail: String(form.get("email") ?? ""),
       message: String(form.get("message") ?? ""),
+      // Hidden decoy field: real people leave it empty. See /api/requests.
+      website: String(form.get("website") ?? ""),
     };
     setPending(true);
     setMessage("");
@@ -41,6 +43,10 @@ export function PublicRequestForm() {
   }
   return (
     <form className="login-form" method="post" onSubmit={submit}>
+      <div className="hp-field" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" maxLength={120} />
+      </div>
       <div className="field">
         <label htmlFor="name">
           Name <span className="muted">(optional)</span>

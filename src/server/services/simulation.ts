@@ -8,7 +8,7 @@ export async function advanceSimulation() {
   const actor = await requireActor(["ADMIN", "SUPERVISOR"]);
   const forwardedHeaders = await headers();
   const request = new Request("http://wasteops.local/simulation", { headers: forwardedHeaders });
-  if (!allowRequest(request, "simulation-tick", 6, 60_000))
+  if (!(await allowRequest(request, "simulation-tick", 6, 60_000)))
     throw new Error("Simulation updates are limited to six per minute. Please wait and try again.");
   const now = new Date();
   const points = await prisma.collectionPoint.findMany({

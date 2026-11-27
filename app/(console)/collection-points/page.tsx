@@ -72,15 +72,15 @@ export default async function CollectionPointsPage() {
                 const reading = point.readings[0];
                 return (
                   <tr key={point.id}>
-                    <td>
+                    <td data-label="Code / point">
                       <strong>{point.code}</strong>
                       <br />
                       <span className="muted">{point.name}</span>
                       <br />
                       <span className="field-help">{point.address}</span>
                     </td>
-                    <td>{point.zone}</td>
-                    <td className="mono">
+                    <td data-label="Zone">{point.zone}</td>
+                    <td data-label="Coordinates" className="mono">
                       {point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}
                       <br />
                       <span
@@ -91,8 +91,8 @@ export default async function CollectionPointsPage() {
                           : `${point.locationSource} SOURCE`}
                       </span>
                     </td>
-                    <td>{point.capacityLiters} L</td>
-                    <td>
+                    <td data-label="Capacity">{point.capacityLiters} L</td>
+                    <td data-label="Accepted materials">
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                         {point.wasteCategories.slice(0, 3).map((category) => (
                           <span key={category} className="badge badge-neutral">
@@ -104,7 +104,7 @@ export default async function CollectionPointsPage() {
                         )}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Latest fill">
                       {reading ? (
                         <div className="fill-meter">
                           <span className="mono">{reading.fillPct}%</span>
@@ -120,7 +120,7 @@ export default async function CollectionPointsPage() {
                       )}
                     </td>
                     {editable && (
-                      <td>
+                      <td data-label="Actions">
                         <div className="toolbar">
                           <EditPointForm point={point} />
                           <DeactivatePointForm pointId={point.id} />

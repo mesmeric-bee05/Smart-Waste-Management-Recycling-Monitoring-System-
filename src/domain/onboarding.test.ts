@@ -76,12 +76,10 @@ describe("invitation sign-up validation", () => {
   });
 
   it("guards administrative account controls", () => {
-    expect(
-      userRoleUpdateSchema.safeParse({ userId: crypto.randomUUID(), role: "ADMIN" }).success,
-    ).toBe(true);
-    expect(
-      userActivationSchema.safeParse({ userId: crypto.randomUUID(), isActive: false }).success,
-    ).toBe(true);
+    expect(userRoleUpdateSchema.safeParse({ userId: crypto.randomUUID(), role: "ADMIN" }).success).toBe(true);
+    expect(userActivationSchema.safeParse({ userId: crypto.randomUUID(), isActive: false }).success).toBe(
+      true,
+    );
     expect(userActivationSchema.safeParse({ userId: "not-a-uuid", isActive: false }).success).toBe(false);
   });
 });

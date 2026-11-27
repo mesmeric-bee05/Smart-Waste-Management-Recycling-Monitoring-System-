@@ -1,5 +1,10 @@
 import * as argon2 from "argon2";
-import { passwordChangeSchema, userActivationSchema, userInviteSchema, userRoleUpdateSchema } from "@/domain/schemas";
+import {
+  passwordChangeSchema,
+  userActivationSchema,
+  userInviteSchema,
+  userRoleUpdateSchema,
+} from "@/domain/schemas";
 import { prisma } from "@/server/db";
 import { AuthorizationError, requireActor } from "@/server/authorization";
 import { writeAudit } from "@/server/audit";

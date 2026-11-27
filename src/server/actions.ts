@@ -13,12 +13,7 @@ import {
 } from "@/server/services/collections";
 import { updateRequest } from "@/server/services/requests";
 import { advanceSimulation } from "@/server/services/simulation";
-import {
-  changeOwnPassword,
-  inviteUser,
-  setUserActive,
-  updateUserRole,
-} from "@/server/services/users";
+import { changeOwnPassword, inviteUser, setUserActive, updateUserRole } from "@/server/services/users";
 import { acceptInvitation, createInvitation } from "@/server/services/invitations";
 import { allowRequest } from "@/server/rate-limit";
 import { parseScheduleDateAtNoonUtc } from "@/domain/dates";
@@ -249,7 +244,7 @@ export async function signupAction(
     const request = new Request("http://wasteops.local/signup", {
       headers: new Headers(requestHeaders as unknown as HeadersInit),
     });
-    if (!allowRequest(request, "account-signup", 8, 60_000))
+    if (!(await allowRequest(request, "account-signup", 8, 60_000)))
       return { ok: false, message: "Too many attempts. Wait a minute and try again." };
     await acceptInvitation({
       token: get(form, "token"),

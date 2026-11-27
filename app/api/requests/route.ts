@@ -6,6 +6,17 @@ import { createPublicRequest } from "@/server/services/requests";
 export const runtime = "nodejs";
 const MAX_BODY = 12_000;
 
+/**
+ * Anti-bot decoy: the public form renders a hidden `website` input that a human
+ * never sees. A filled decoy is answered exactly like a stored request, but
+ * nothing is written, so automated spam gains no feedback channel.
+ */
+function isDecoyFilled(payload: unknown) {
+  if (!payload || typeof payload !== "object") return false;
+  const value = (payload as Record<string, unknown>).website;
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 async function limitedText(request: Request): Promise<string | null> {
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -31,7 +42,7 @@ async function limitedText(request: Request): Promise<string | null> {
 }
 
 export async function POST(request: Request) {
-  if (!allowRequest(request, "public-request", 8, 60_000))
+  if (!(await allowRequest(request, "public-request", 8, 60_000)))
     return NextResponse.json(
       { error: "Too many requests. Please wait before trying again." },
       { status: 429, headers: { "Cache-Control": "no-store" } },
@@ -63,8 +74,22 @@ export async function POST(request: Request) {
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }
+  if (isDecoyFilled(payload))
+    return NextResponse.json(
+      {
+        reference: crypto.randomUUID().slice(0, 8).toUpperCase(),
+        createdAt: new Date().toISOString(),
+        message: "Your request has been received.",
+      },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+  // The decoy field is not part of the stored schema; drop it before validation.
+  const submission =
+    payload && typeof payload === "object"
+      ? Object.fromEntries(Object.entries(payload).filter(([key]) => key !== "website"))
+      : payload;
   try {
-    const created = await createPublicRequest(payload);
+    const created = await createPublicRequest(submission);
     return NextResponse.json(
       {
         reference: created.id.slice(0, 8).toUpperCase(),

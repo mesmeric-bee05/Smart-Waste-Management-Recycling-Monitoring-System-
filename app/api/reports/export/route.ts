@@ -5,6 +5,7 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import { csvCell, sourceProvenanceLabel } from "@/domain/metrics";
 import { wasteCategories } from "@/server/services/queries";
 import { requireActor, AuthorizationError } from "@/server/authorization";
+import { allowRequest } from "@/server/rate-limit";
 import { prisma } from "@/server/db";
 import { writeAudit } from "@/server/audit";
 
@@ -145,8 +146,7 @@ export async function GET(request: Request) {
   try {
     actor = await requireActor(["ADMIN", "SUPERVISOR"]);
   } catch (error) {
-    const status =
-      error instanceof AuthorizationError ? (error.message.startsWith("Please sign in") ? 401 : 403) : 500;
+    const status = error instanceof AuthorizationError ? (error.code === "UNAUTHENTICATED" ? 401 : 403) : 500;
     return NextResponse.json(
       {
         error:
@@ -159,6 +159,11 @@ export async function GET(request: Request) {
       { status, headers: { "Cache-Control": "no-store" } },
     );
   }
+  if (!(await allowRequest(request, `report-export:${actor.id}`, 10, 60_000)))
+    return NextResponse.json(
+      { error: "Too many report downloads. Wait a minute and try again." },
+      { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
+    );
   const url = new URL(request.url);
   const format = url.searchParams.get("format");
   const from = validDate(url.searchParams.get("from"));

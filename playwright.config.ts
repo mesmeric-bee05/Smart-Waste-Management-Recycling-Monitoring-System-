@@ -1,6 +1,11 @@
 import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
 
+// Set PLAYWRIGHT_BASE_URL to test an already-running server (for example a
+// production build on another port); the managed dev server is skipped then.
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
+const managesServer = !process.env.PLAYWRIGHT_BASE_URL;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -9,16 +14,18 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL,
     trace: "off",
     screenshot: "off",
     ...devices["Desktop Chrome"],
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:3000/api/health",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: managesServer
+    ? {
+        command: "npm run dev",
+        url: `${baseURL}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      }
+    : undefined,
 });
