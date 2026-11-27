@@ -87,7 +87,7 @@ CI covers unit/business invariants, serial E2E role restrictions, public intake,
 
 ### Verification for this pass
 
-- `npx tsc --noEmit`, `npx eslint .` and `npx prettier --check` clean; `npx vitest run` passed 18 files / 80 tests, including new coverage for the edge limiter, the Host allowlist and the build-phase cookie rule.
+- `npx tsc --noEmit`, `npx eslint .` and `npx prettier --check` clean; `npx vitest run` passed 18 files / 81 tests, including new coverage for the edge limiter, the Host allowlist and the build-phase cookie rule.
 - `npm run build` (Next.js 16.4.6, Turbopack) completed and produced the optimized server build.
 - Full Playwright suite: 8/8 scenarios passed against that production build, covering public intake, invitation-only sign-in, admin CSV export and navigation, collector denial, reduced-motion 3D telemetry, hydration and WCAG A/AA checks.
 - Responsive audit: 11 routes (public landing, sign-in, intake, dashboard, requests, collections, collection points, telemetry, reports, audit, settings) at 320, 360, 390, 414, 480, 768, 834, 1024, 1280 and 1440 px reported no horizontal overflow. Fixes: status badges wrap on phones, and the inline schedule/completion forms use `min-width: min(280px, 100%)` instead of a fixed 280 px.

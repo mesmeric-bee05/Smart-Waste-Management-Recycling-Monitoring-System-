@@ -78,10 +78,18 @@ describe("allowRequest", () => {
   });
 
   it("starts a fresh window after expiry", async () => {
-    const request = requestWith({ "x-forwarded-for": "198.51.100.7" });
-    expect(await allowRequest(request, "window", 1, 1)).toBe(true);
-    expect(await allowRequest(request, "window", 1, 1)).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(await allowRequest(request, "window", 1, 1)).toBe(true);
+    // Control the clock instead of sleeping: a 1 ms window with real timers can
+    // expire between two calls on a loaded machine and make this test flaky.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+      const request = requestWith({ "x-forwarded-for": "198.51.100.7" });
+      expect(await allowRequest(request, "window", 1, 1_000)).toBe(true);
+      expect(await allowRequest(request, "window", 1, 1_000)).toBe(false);
+      vi.setSystemTime(new Date("2026-01-01T00:00:02.000Z"));
+      expect(await allowRequest(request, "window", 1, 1_000)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
