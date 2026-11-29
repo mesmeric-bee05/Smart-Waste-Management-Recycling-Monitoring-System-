@@ -387,7 +387,8 @@ a {
 .data-table th {
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
-  color: #6a7d78;
+  /* 5.7:1 on white and 5.2:1 on the hover tint, so the column labels clear WCAG AA. */
+  color: #566a65;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -444,7 +445,7 @@ a {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
-    color: #6a7d78;
+    color: #566a65;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;

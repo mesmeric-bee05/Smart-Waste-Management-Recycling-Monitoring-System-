@@ -19,7 +19,17 @@ export default defineConfig({
     screenshot: "off",
     ...devices["Desktop Chrome"],
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Small containers have a 64 MB /dev/shm, which crashes Chromium on
+        // pages with a canvas or map; keep the shared memory out of it.
+        launchOptions: { args: ["--disable-dev-shm-usage", "--no-sandbox"] },
+      },
+    },
+  ],
   webServer: managesServer
     ? {
         command: "npm run dev",

@@ -72,7 +72,9 @@ export default function PointMapLeaflet({
   return (
     <div
       className="map-frame"
-      role="img"
+      // A group, not an image: the markers inside are focusable buttons, and an
+      // image role would nest interactive controls inside a non-interactive one.
+      role="group"
       aria-label="Map of registered collection points and simulated vehicle sample locations"
     >
       <MapContainer center={center} zoom={12} scrollWheelZoom={false} preferCanvas>
@@ -91,7 +93,12 @@ export default function PointMapLeaflet({
                   ? "warning"
                   : "normal";
           return (
-            <Marker key={point.id} position={[point.latitude, point.longitude]} icon={pointIcon(tone)}>
+            <Marker
+              key={point.id}
+              position={[point.latitude, point.longitude]}
+              icon={pointIcon(tone)}
+              title={`${point.code} · ${point.name}`}
+            >
               <Popup>
                 <strong>
                   {point.code} · {point.name}
@@ -117,6 +124,7 @@ export default function PointMapLeaflet({
             key={`vehicle-${vehicle.id}`}
             position={[vehicle.latitude, vehicle.longitude]}
             icon={vehicleIcon}
+            title={`${vehicle.code} · ${vehicle.label} (simulated vehicle location)`}
           >
             <Popup>
               <strong>

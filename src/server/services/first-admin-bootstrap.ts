@@ -13,6 +13,7 @@ export class FirstAdminBootstrapConflictError extends Error {
 
 export interface FirstAdminBootstrapTransaction {
   $queryRaw<T = unknown>(query: TemplateStringsArray, ...values: unknown[]): Promise<T>;
+  $executeRaw(query: TemplateStringsArray, ...values: unknown[]): Promise<number>;
   organization: {
     findMany(args: { select: { id: true; slug: true } }): Promise<Array<{ id: string; slug: string }>>;
     create(args: { data: { name: string; slug: string } }): Promise<{ id: string; slug: string }>;
@@ -64,6 +65,9 @@ export async function bootstrapFirstAdmin(
 
   return dependencies.database.$transaction(
     async (tx) => {
+      // Provisioning path: no tenant exists yet, so the trusted system context
+      // is declared for the rest of this transaction.
+      await tx.$executeRaw`SELECT set_config('app.rls_bypass', 'on', true)`;
       await tx.$queryRaw<Array<{ acquired: number }>>`
         SELECT 1 AS acquired FROM pg_advisory_xact_lock(${ADVISORY_LOCK_NAMESPACE}, ${ADVISORY_LOCK_ID})
       `;

@@ -23,6 +23,14 @@ const approvedMigrations = [
     name: "20261028234000_audit_log_append_only",
     sha256: "a09ddca90325365f303adfaa7cfc5f665150a0c776459eb9164d8ee95336b0bf",
   },
+  {
+    name: "20261125120000_invitations",
+    sha256: "5c19526ccf6a285b40e85d7db3869b81d1a74c832a4b9b9b67dbfb196bce57a9",
+  },
+  {
+    name: "20261128190000_tenant_isolation_rls",
+    sha256: "eee4575ee451b599672acf68166c335ce704dd0607abc14eb7926f6116a38d03",
+  },
 ];
 
 function errorCode(error) {

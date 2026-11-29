@@ -23,6 +23,22 @@ describe("buildContentSecurityPolicy", () => {
     expect(production).toContain("upgrade-insecure-requests");
   });
 
+  it("never allows inline style elements in production", () => {
+    expect(production).not.toMatch(/(?:^|;\s*)style-src [^;]*'unsafe-inline'/);
+    expect(production).toContain(`style-src 'self' 'nonce-abc123'`);
+    expect(production).toContain("style-src-attr 'unsafe-inline'");
+  });
+
+  it("keeps the nonce off style attributes and off stylesheets in development", () => {
+    const development = buildContentSecurityPolicy({
+      nonce: "abc123",
+      development: true,
+      frameAncestors: "'self'",
+    });
+    expect(development).toContain("style-src 'self' 'unsafe-inline'");
+    expect(development).not.toContain("style-src-attr");
+  });
+
   it("only relaxes for development", () => {
     const development = buildContentSecurityPolicy({
       nonce: "abc123",

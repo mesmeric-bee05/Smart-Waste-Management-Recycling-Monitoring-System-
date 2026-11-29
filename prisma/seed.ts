@@ -4,8 +4,12 @@ import { PrismaClient, Role, WasteCategory, CollectionStatus } from "@/generated
 import * as argon2 from "argon2";
 import { getPostgresSchema } from "../src/server/postgres-schema";
 
-const connectionString = process.env.POSTGRES_DATABASE_URL;
-if (!connectionString) throw new Error("POSTGRES_DATABASE_URL is required to seed the local database.");
+// Seeding is a provisioning job, so it runs with the migration (owner) role when
+// one is configured. Row-level security would otherwise hide the rows it writes.
+const connectionString =
+  process.env.POSTGRES_MIGRATION_DATABASE_URL?.trim() || process.env.POSTGRES_DATABASE_URL;
+if (!connectionString)
+  throw new Error("POSTGRES_MIGRATION_DATABASE_URL or POSTGRES_DATABASE_URL is required to seed.");
 const adapter = new PrismaPg(
   {
     connectionString,

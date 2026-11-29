@@ -3,7 +3,8 @@ import Credentials from "next-auth/providers/credentials";
 import * as argon2 from "argon2";
 import { randomBytes } from "node:crypto";
 import { loginSchema } from "@/domain/schemas";
-import { prisma } from "@/server/db";
+import { prisma, tenantTransaction } from "@/server/db";
+import { runAsSystem } from "@/server/tenant-context";
 import { writeAudit } from "@/server/audit";
 import { allowRequest } from "@/server/rate-limit";
 import { buildAuthCookieOverrides, resolveAuthCookiePolicy } from "@/server/auth-cookie-policy";
@@ -72,69 +73,73 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           password: rawCredentials?.password,
         });
         if (!parsed.success) return null;
-        const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email },
-          select: {
-            id: true,
-            email: true,
-            fullName: true,
-            passwordHash: true,
-            role: true,
-            organizationId: true,
-            isActive: true,
-            failedLoginCount: true,
-            lockedUntil: true,
-          },
-        });
-        if (!user || !user.isActive) {
-          await verifyPassword(await dummyHash(), parsed.data.password);
-          return null;
-        }
-        if (user.lockedUntil && user.lockedUntil > new Date()) return null;
-        if (!(await verifyPassword(user.passwordHash, parsed.data.password))) {
-          await prisma.$transaction(async (tx) => {
-            const updated = await tx.user.update({
-              where: { id: user.id },
-              data: { failedLoginCount: { increment: 1 } },
-              select: { failedLoginCount: true },
-            });
-            if (updated.failedLoginCount >= 5)
-              await tx.user.update({
+        // Sign-in happens before any tenant is known: the credential lookup and
+        // its lockout bookkeeping run on the trusted system path.
+        return runAsSystem(async () => {
+          const user = await prisma.user.findUnique({
+            where: { email: parsed.data.email },
+            select: {
+              id: true,
+              email: true,
+              fullName: true,
+              passwordHash: true,
+              role: true,
+              organizationId: true,
+              isActive: true,
+              failedLoginCount: true,
+              lockedUntil: true,
+            },
+          });
+          if (!user || !user.isActive) {
+            await verifyPassword(await dummyHash(), parsed.data.password);
+            return null;
+          }
+          if (user.lockedUntil && user.lockedUntil > new Date()) return null;
+          if (!(await verifyPassword(user.passwordHash, parsed.data.password))) {
+            await tenantTransaction(async (tx) => {
+              const updated = await tx.user.update({
                 where: { id: user.id },
-                data: { lockedUntil: new Date(Date.now() + 15 * 60 * 1000) },
+                data: { failedLoginCount: { increment: 1 } },
+                select: { failedLoginCount: true },
               });
+              if (updated.failedLoginCount >= 5)
+                await tx.user.update({
+                  where: { id: user.id },
+                  data: { lockedUntil: new Date(Date.now() + 15 * 60 * 1000) },
+                });
+              await writeAudit(tx, {
+                organizationId: user.organizationId,
+                actorId: null,
+                action: "auth.failure",
+                entityType: "User",
+                entityId: user.id,
+                metadata: { reason: "invalid_credentials" },
+              });
+            });
+            return null;
+          }
+          await tenantTransaction(async (tx) => {
+            await tx.user.update({
+              where: { id: user.id },
+              data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
+            });
             await writeAudit(tx, {
               organizationId: user.organizationId,
-              actorId: null,
-              action: "auth.failure",
+              actorId: user.id,
+              action: "auth.login",
               entityType: "User",
               entityId: user.id,
-              metadata: { reason: "invalid_credentials" },
+              metadata: { role: user.role },
             });
           });
-          return null;
-        }
-        await prisma.$transaction(async (tx) => {
-          await tx.user.update({
-            where: { id: user.id },
-            data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
-          });
-          await writeAudit(tx, {
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.fullName,
+            role: user.role,
             organizationId: user.organizationId,
-            actorId: user.id,
-            action: "auth.login",
-            entityType: "User",
-            entityId: user.id,
-            metadata: { role: user.role },
-          });
+          };
         });
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.fullName,
-          role: user.role,
-          organizationId: user.organizationId,
-        };
       },
     }),
   ],

@@ -5,6 +5,7 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import { csvCell, sourceProvenanceLabel } from "@/domain/metrics";
 import { wasteCategories } from "@/server/services/queries";
 import { requireActor, AuthorizationError } from "@/server/authorization";
+import { runWithTenant } from "@/server/tenant-context";
 import { allowRequest } from "@/server/rate-limit";
 import { prisma } from "@/server/db";
 import { writeAudit } from "@/server/audit";
@@ -198,173 +199,195 @@ export async function GET(request: Request) {
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   try {
-    const collections = await prisma.collection.findMany({
-      where: {
-        organizationId: actor.organizationId,
-        status: CollectionStatus.COMPLETED,
-        completedAt: { gte: start, lt: end },
-        ...(zone ? { point: { zone } } : {}),
-        ...(category ? { materials: { some: { category } } } : {}),
-      },
-      include: {
-        point: { select: { code: true, zone: true } },
-        materials: { where: category ? { category } : undefined },
-      },
-      orderBy: { completedAt: "asc" },
-      take: 10001,
-    });
-    if (collections.length > 10000)
-      return NextResponse.json(
-        { error: "This period is too large; select a narrower window." },
-        { status: 413, headers: { "Cache-Control": "no-store" } },
-      );
-    const rows: Detail[] = collections.flatMap((collection) =>
-      collection.materials.map((material) => ({
-        date: collection.completedAt?.toISOString().slice(0, 10) ?? "",
-        point: collection.point.code,
-        zone: collection.point.zone,
-        category: material.category,
-        weightKg: material.weightKg,
-        source: collection.source,
-        simulated: collection.isSimulated || collection.source === "SIMULATED",
-        estimate: ["PLASTIC", "PAPER", "GLASS", "METAL"].includes(material.category)
-          ? material.weightKg * 2.5
-          : 0,
-      })),
-    );
-    const zoneTotals = new Map<string, number>();
-    const categoryTotals = new Map<string, { kg: number; estimate: number }>();
-    let totalKg = 0;
-    let totalEstimate = 0;
-    for (const row of rows) {
-      totalKg += row.weightKg;
-      totalEstimate += row.estimate;
-      zoneTotals.set(row.zone, (zoneTotals.get(row.zone) ?? 0) + row.weightKg);
-      const current = categoryTotals.get(row.category) ?? { kg: 0, estimate: 0 };
-      categoryTotals.set(row.category, {
-        kg: current.kg + row.weightKg,
-        estimate: current.estimate + row.estimate,
+    return runWithTenant(actor.organizationId, async () => {
+      const collections = await prisma.collection.findMany({
+        where: {
+          organizationId: actor.organizationId,
+          status: CollectionStatus.COMPLETED,
+          completedAt: { gte: start, lt: end },
+          ...(zone ? { point: { zone } } : {}),
+          ...(category ? { materials: { some: { category } } } : {}),
+        },
+        include: {
+          point: { select: { code: true, zone: true } },
+          materials: { where: category ? { category } : undefined },
+        },
+        orderBy: { completedAt: "asc" },
+        take: 10001,
       });
-    }
-    const generatedAt = new Date().toISOString();
-    const filterLabel = [
-      zone ? `zone=${zone}` : "all zones",
-      category ? `category=${category}` : "all categories",
-    ].join("; ");
-    if (format === "csv") {
-      const columns = [
-        "record_type",
-        "completed_date_utc",
-        "point_code",
-        "zone",
-        "waste_category",
-        "weight_kg",
-        "source",
-        "illustrative_co2e_equivalent_estimate_kg",
-        "window_start_utc",
-        "window_end_utc",
-        "generated_at_utc",
-        "generated_by",
-      ];
-      const metadata = ["REPORT_METADATA", "", "", "", "", "", "", "", from, to, generatedAt, actor.fullName];
-      const detailRows = rows.map((row) => [
-        "DETAIL",
-        row.date,
-        row.point,
-        row.zone,
-        row.category,
-        row.weightKg.toFixed(2),
-        sourceProvenanceLabel(row.source, row.simulated),
-        row.estimate.toFixed(2),
-        "",
-        "",
-        "",
-        "",
-      ]);
-      const summaryZoneRows = [...zoneTotals]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([name, kg]) => ["ZONE_SUMMARY", "", "", name, "", kg.toFixed(2), "", "", "", "", "", ""]);
-      const summaryCategoryRows = [...categoryTotals]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([name, value]) => [
-          "CATEGORY_SUMMARY",
+      if (collections.length > 10000)
+        return NextResponse.json(
+          { error: "This period is too large; select a narrower window." },
+          { status: 413, headers: { "Cache-Control": "no-store" } },
+        );
+      const rows: Detail[] = collections.flatMap((collection) =>
+        collection.materials.map((material) => ({
+          date: collection.completedAt?.toISOString().slice(0, 10) ?? "",
+          point: collection.point.code,
+          zone: collection.point.zone,
+          category: material.category,
+          weightKg: material.weightKg,
+          source: collection.source,
+          simulated: collection.isSimulated || collection.source === "SIMULATED",
+          estimate: ["PLASTIC", "PAPER", "GLASS", "METAL"].includes(material.category)
+            ? material.weightKg * 2.5
+            : 0,
+        })),
+      );
+      const zoneTotals = new Map<string, number>();
+      const categoryTotals = new Map<string, { kg: number; estimate: number }>();
+      let totalKg = 0;
+      let totalEstimate = 0;
+      for (const row of rows) {
+        totalKg += row.weightKg;
+        totalEstimate += row.estimate;
+        zoneTotals.set(row.zone, (zoneTotals.get(row.zone) ?? 0) + row.weightKg);
+        const current = categoryTotals.get(row.category) ?? { kg: 0, estimate: 0 };
+        categoryTotals.set(row.category, {
+          kg: current.kg + row.weightKg,
+          estimate: current.estimate + row.estimate,
+        });
+      }
+      const generatedAt = new Date().toISOString();
+      const filterLabel = [
+        zone ? `zone=${zone}` : "all zones",
+        category ? `category=${category}` : "all categories",
+      ].join("; ");
+      if (format === "csv") {
+        const columns = [
+          "record_type",
+          "completed_date_utc",
+          "point_code",
+          "zone",
+          "waste_category",
+          "weight_kg",
+          "source",
+          "illustrative_co2e_equivalent_estimate_kg",
+          "window_start_utc",
+          "window_end_utc",
+          "generated_at_utc",
+          "generated_by",
+        ];
+        const metadata = [
+          "REPORT_METADATA",
           "",
           "",
           "",
-          name,
-          value.kg.toFixed(2),
           "",
-          value.estimate.toFixed(2),
+          "",
+          "",
+          "",
+          from,
+          to,
+          generatedAt,
+          actor.fullName,
+        ];
+        const detailRows = rows.map((row) => [
+          "DETAIL",
+          row.date,
+          row.point,
+          row.zone,
+          row.category,
+          row.weightKg.toFixed(2),
+          sourceProvenanceLabel(row.source, row.simulated),
+          row.estimate.toFixed(2),
           "",
           "",
           "",
           "",
         ]);
-      const summaryTotal = [
-        "TOTAL_SUMMARY",
-        "",
-        "",
-        "",
-        "",
-        totalKg.toFixed(2),
-        "",
-        totalEstimate.toFixed(2),
-        "",
-        "",
-        "",
-        "",
-      ];
-      const csv = [columns, metadata, ...detailRows, ...summaryZoneRows, ...summaryCategoryRows, summaryTotal]
-        .map((row) => row.map((cell) => csvCell(String(cell))).join(","))
-        .join("\r\n");
+        const summaryZoneRows = [...zoneTotals]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([name, kg]) => ["ZONE_SUMMARY", "", "", name, "", kg.toFixed(2), "", "", "", "", "", ""]);
+        const summaryCategoryRows = [...categoryTotals]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([name, value]) => [
+            "CATEGORY_SUMMARY",
+            "",
+            "",
+            "",
+            name,
+            value.kg.toFixed(2),
+            "",
+            value.estimate.toFixed(2),
+            "",
+            "",
+            "",
+            "",
+          ]);
+        const summaryTotal = [
+          "TOTAL_SUMMARY",
+          "",
+          "",
+          "",
+          "",
+          totalKg.toFixed(2),
+          "",
+          totalEstimate.toFixed(2),
+          "",
+          "",
+          "",
+          "",
+        ];
+        const csv = [
+          columns,
+          metadata,
+          ...detailRows,
+          ...summaryZoneRows,
+          ...summaryCategoryRows,
+          summaryTotal,
+        ]
+          .map((row) => row.map((cell) => csvCell(String(cell))).join(","))
+          .join("\r\n");
+        await writeAudit(prisma, {
+          organizationId: actor.organizationId,
+          actorId: actor.id,
+          action: "report.export.csv",
+          entityType: "Report",
+          metadata: { from, to, zone: zone ?? null, category: category ?? null, rowCount: rows.length },
+        });
+        return new Response(`\uFEFF${csv}`, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": `attachment; filename="wasteops-report-${from}-to-${to}.csv"`,
+            "Cache-Control": "private, no-store",
+          },
+        });
+      }
+      const categorySummary: Array<[string, number, number]> = [...categoryTotals].map(([name, value]) => [
+        name,
+        value.kg,
+        value.estimate,
+      ]);
+      const pdf = await renderToBuffer(
+        buildPdf(
+          rows,
+          from,
+          to,
+          actor.fullName,
+          generatedAt,
+          { kg: totalKg, estimate: totalEstimate },
+          [...zoneTotals].sort(([a], [b]) => a.localeCompare(b)),
+          categorySummary.sort(([a], [b]) => a.localeCompare(b)),
+          filterLabel,
+        ),
+      );
       await writeAudit(prisma, {
         organizationId: actor.organizationId,
         actorId: actor.id,
-        action: "report.export.csv",
+        action: "report.export.pdf",
         entityType: "Report",
         metadata: { from, to, zone: zone ?? null, category: category ?? null, rowCount: rows.length },
       });
-      return new Response(`\uFEFF${csv}`, {
+      return new Response(new Uint8Array(pdf), {
         status: 200,
         headers: {
-          "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="wasteops-report-${from}-to-${to}.csv"`,
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="wasteops-report-${from}-to-${to}.pdf"`,
           "Cache-Control": "private, no-store",
         },
       });
-    }
-    const categorySummary: Array<[string, number, number]> = [...categoryTotals].map(([name, value]) => [
-      name,
-      value.kg,
-      value.estimate,
-    ]);
-    const pdf = await renderToBuffer(
-      buildPdf(
-        rows,
-        from,
-        to,
-        actor.fullName,
-        generatedAt,
-        { kg: totalKg, estimate: totalEstimate },
-        [...zoneTotals].sort(([a], [b]) => a.localeCompare(b)),
-        categorySummary.sort(([a], [b]) => a.localeCompare(b)),
-        filterLabel,
-      ),
-    );
-    await writeAudit(prisma, {
-      organizationId: actor.organizationId,
-      actorId: actor.id,
-      action: "report.export.pdf",
-      entityType: "Report",
-      metadata: { from, to, zone: zone ?? null, category: category ?? null, rowCount: rows.length },
-    });
-    return new Response(new Uint8Array(pdf), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="wasteops-report-${from}-to-${to}.pdf"`,
-        "Cache-Control": "private, no-store",
-      },
     });
   } catch {
     return NextResponse.json(

@@ -25,6 +25,7 @@ function createFixture({
   ]);
   const tx = {
     $queryRaw: advisoryLockQuery,
+    $executeRaw: vi.fn(async () => 1),
     organization: {
       findMany: vi.fn(async () => organizations),
       create: vi.fn(async () => ({ id: "organization-1", slug: "wasteops-demo" })),

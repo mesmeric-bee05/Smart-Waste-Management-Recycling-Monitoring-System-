@@ -87,6 +87,7 @@ model User {
   auditLogs           AuditLog[]
   createdInvitations  Invitation[]        @relation("InvitationCreator")
 
+  @@unique([organizationId, id])
   @@index([organizationId, role, isActive])
 }
 
@@ -132,6 +133,7 @@ model CollectionPoint {
   requests        CollectionRequest[]
 
   @@unique([organizationId, code])
+  @@unique([organizationId, id])
   @@index([organizationId, zone, isActive])
 }
 
@@ -158,6 +160,7 @@ model Collection {
   updatedAt           DateTime             @updatedAt
   materials           CollectionMaterial[]
 
+  @@unique([organizationId, id])
   @@index([organizationId, status, scheduledAt])
   @@index([organizationId, assignedCollectorId, scheduledAt])
 }
@@ -202,6 +205,7 @@ model Vehicle {
   pings          VehiclePing[]
 
   @@unique([organizationId, code])
+  @@unique([organizationId, id])
 }
 
 model VehiclePing {
