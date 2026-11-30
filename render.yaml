@@ -42,8 +42,10 @@ services:
         sync: false
       - key: POSTGRES_APP_ROLE
         value: wasteops_app
+      # Chosen by you (at least 12 characters) so both Supabase URLs above can be
+      # built before the first deploy. Rotating it here rotates the role on boot.
       - key: POSTGRES_APP_PASSWORD
-        generateValue: true
+        sync: false
       - key: CSP_FRAME_ANCESTORS
         value: "'none'"
       # Invitation email over SMTP. Any provider works (Supabase SMTP, Resend,
