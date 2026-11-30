@@ -496,7 +496,7 @@ export function InvitationForm() {
           Invite team member
         </strong>
         <span className="muted" style={{ fontSize: 11 }}>
-          Single-use link · expires in 7 days
+          Emailed single-use link · expires in 7 days
         </span>
       </summary>
       <div className="panel-body">
@@ -523,7 +523,7 @@ export function InvitationForm() {
           <div className="form-actions">
             <button className="button button-primary" type="submit" disabled={pending}>
               <KeyRound size={14} />
-              {pending ? "Creating invitation…" : "Create invitation link"}
+              {pending ? "Sending invitation…" : "Send invitation"}
             </button>
           </div>
           <Feedback state={state} />
@@ -531,8 +531,8 @@ export function InvitationForm() {
         {state.link && (
           <div className="invite-link">
             <p className="field-help">
-              Copy this link now — it is shown once and cannot be recovered. Deliver it through an
-              organization-approved secure channel.
+              Copy this link now — it is shown once and cannot be recovered. The invitation email contains the
+              same link; use this copy if the mail does not arrive.
             </p>
             <input readOnly value={absoluteLink ?? state.link} aria-label="Invitation link" />
             <a className="button" href={state.link} target="_blank" rel="noreferrer">

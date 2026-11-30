@@ -16,6 +16,7 @@ import { advanceSimulation } from "@/server/services/simulation";
 import { changeOwnPassword, inviteUser, setUserActive, updateUserRole } from "@/server/services/users";
 import { acceptInvitation, createInvitation } from "@/server/services/invitations";
 import { allowRequest } from "@/server/rate-limit";
+import { isMailConfigured, sendInvitationEmail } from "@/server/mail";
 import { parseScheduleDateAtNoonUtc } from "@/domain/dates";
 import { formatUtcTime } from "@/domain/date-format";
 
@@ -29,6 +30,16 @@ function errorText(error: unknown) {
 function get(form: FormData, name: string) {
   return String(form.get(name) ?? "");
 }
+/** Absolute URL for links that leave the app (invitation emails). */
+async function publicUrl(path: string) {
+  const configured = process.env.AUTH_URL?.trim();
+  if (configured) return `${configured.replace(/\/+$/, "")}${path}`;
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const proto = requestHeaders.get("x-forwarded-proto") ?? "http";
+  return host ? `${proto}://${host}${path}` : path;
+}
+
 function pointInput(form: FormData) {
   return {
     code: get(form, "code"),
@@ -224,11 +235,27 @@ export async function createInvitationAction(
       email: get(form, "email"),
       role: get(form, "role"),
     });
+    const acceptPath = `/signup?token=${encodeURIComponent(invitation.token)}`;
+    const delivery = isMailConfigured()
+      ? await sendInvitationEmail({
+          to: invitation.email,
+          fullName: invitation.fullName,
+          role: invitation.role,
+          organizationName: invitation.organizationName,
+          inviterName: invitation.inviterName,
+          acceptUrl: await publicUrl(acceptPath),
+          expiresAt: invitation.expiresAt,
+        })
+      : ({ sent: false, reason: "Email delivery is not configured on this deployment." } as const);
     revalidatePath("/settings");
+    const expiry = formatUtcTime(invitation.expiresAt);
+    const summary = `Invitation for ${invitation.email} (role ${invitation.role.toLowerCase()}, expires ${expiry}).`;
     return {
       ok: true,
-      message: `Invitation created for ${invitation.email} (role ${invitation.role.toLowerCase()}, expires ${formatUtcTime(invitation.expiresAt)}). Send this single-use link through a secure channel:`,
-      link: `/signup?token=${encodeURIComponent(invitation.token)}`,
+      message: delivery.sent
+        ? `${summary} The invitation email is on its way. This link is shown once as a backup:`
+        : `${summary} ${delivery.reason} Send this single-use link through a secure channel:`,
+      link: acceptPath,
     };
   } catch (error) {
     return { ok: false, message: errorText(error) };

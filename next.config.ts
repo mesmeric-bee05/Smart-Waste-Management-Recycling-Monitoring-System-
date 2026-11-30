@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1", "*.freebuff.site", "*.agent37.app", ...extraDevOrigins],
   experimental: { serverActions: devServerActions },
   output: "standalone",
-  serverExternalPackages: ["argon2", "@prisma/client", "@prisma/adapter-pg", "pg"],
+  serverExternalPackages: ["argon2", "@prisma/client", "@prisma/adapter-pg", "pg", "nodemailer"],
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   async headers() {

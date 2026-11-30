@@ -40,7 +40,15 @@ export async function createInvitation(raw: unknown) {
           expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
           createdById: actor.id,
         },
-        select: { id: true, email: true, fullName: true, role: true, expiresAt: true },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          role: true,
+          expiresAt: true,
+          organization: { select: { name: true } },
+          createdBy: { select: { fullName: true } },
+        },
       });
       await writeAudit(tx, {
         organizationId: actor.organizationId,
@@ -52,7 +60,16 @@ export async function createInvitation(raw: unknown) {
       });
       return created;
     });
-    return { ...invitation, token };
+    return {
+      id: invitation.id,
+      email: invitation.email,
+      fullName: invitation.fullName,
+      role: invitation.role,
+      expiresAt: invitation.expiresAt,
+      organizationName: invitation.organization.name,
+      inviterName: invitation.createdBy.fullName,
+      token,
+    };
   });
 }
 

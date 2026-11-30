@@ -100,9 +100,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <div className="simulation-banner" style={{ marginTop: 14 }}>
         <span className="badge badge-amber">SECURITY NOTE</span>
         <span>
-          Invitation links are single-use, expire after 7 days and are stored only as SHA-256 hashes. This
-          software never emails passwords. MFA, SSO, bulk import and self-service password reset are
-          future-phase work; administer them through your organization’s identity provider.
+          Invitation links are single-use, expire after 7 days and are stored only as SHA-256 hashes. When
+          email is configured the invitee receives the link directly; otherwise the link is shown once here so
+          you can deliver it yourself. This software never emails passwords. MFA, SSO, bulk import and
+          self-service password reset are future-phase work; administer them through your organization’s
+          identity provider.
         </span>
       </div>
     </>
