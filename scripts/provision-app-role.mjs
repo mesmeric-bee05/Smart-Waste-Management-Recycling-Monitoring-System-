@@ -36,12 +36,35 @@ try {
       `CREATE ROLE ${quoteIdent(appUser)} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`,
     );
   }
-  // Set (or rotate) the password without ever printing it.
-  await client.query(
-    `ALTER ROLE ${quoteIdent(appUser)} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`,
-  );
+  // Set (or rotate) the password without ever printing it. Managed PostgreSQL
+  // services such as Supabase let their owner role set a password but refuse an
+  // attribute change (SQLSTATE 42501), so the attributes are only tightened
+  // where permitted and then verified explicitly below.
+  try {
+    await client.query(
+      `ALTER ROLE ${quoteIdent(appUser)} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`,
+    );
+  } catch (error) {
+    if (error?.code !== "42501") throw error;
+  }
   const passwordLiteral = await client.query("SELECT quote_literal($1) AS literal", [appPassword]);
   await client.query(`ALTER ROLE ${quoteIdent(appUser)} PASSWORD ${passwordLiteral.rows[0].literal}`);
+
+  const attributes = await client.query(
+    "SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname = $1",
+    [appUser],
+  );
+  const role = attributes.rows[0];
+  if (
+    !role ||
+    !role.rolcanlogin ||
+    role.rolsuper ||
+    role.rolcreatedb ||
+    role.rolcreaterole ||
+    role.rolbypassrls
+  ) {
+    throw new Error(`The runtime role ${appUser} has privileges it must not have; refusing to continue.`);
+  }
 
   await client.query(`GRANT CONNECT ON DATABASE ${quoteIdent(database)} TO ${quoteIdent(appUser)}`);
   await client.query(`GRANT USAGE ON SCHEMA public TO ${quoteIdent(appUser)}`);
