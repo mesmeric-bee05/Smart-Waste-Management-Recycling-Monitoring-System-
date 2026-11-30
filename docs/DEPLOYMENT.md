@@ -72,7 +72,9 @@ Staff accounts are invitation-only. When SMTP is configured, creating an invitat
 | `SMTP_USER` / `SMTP_PASSWORD` | Credentials from the provider.                                                             |
 | `MAIL_FROM`                   | Verified sender, e.g. `WasteOps <invites@yourdomain>`; required for email to be attempted. |
 
-Any provider that speaks SMTP works. For Resend use `smtp.resend.com`, port `587`, user `resend`, password = the API key. For SendGrid use `smtp.sendgrid.net`, port `587`, user `apikey`. For Gmail/Google Workspace use `smtp.gmail.com` with an app password. Delivery failures never block the invitation: the error is logged without credentials or the token, and the console tells the administrator the mail could not be sent.
+Any provider that speaks SMTP works. For Resend use `smtp.resend.com`, port `587`, user `resend`, password = the API key. For SendGrid use `smtp.sendgrid.net`, port `587`, user `apikey`. Check the settings before deploying with `npm run mail:check` (login only) or `npm run mail:check you@example.com` (also sends a test message).
+
+Gmail and Google Workspace no longer accept the account password for SMTP: authentication fails with `535-5.7.8 Username and Password not accepted`. Use `smtp.gmail.com`, port `587`, the full Gmail address as `SMTP_USER`, and a 16-character app password generated at Google Account → Security → 2-Step Verification → App passwords (2-Step Verification must be on). Revoke that app password to disable sending. Delivery failures never block the invitation: the error is logged without credentials or the token, and the console tells the administrator the mail could not be sent.
 
 ## Remaining Production security and operations gates
 
