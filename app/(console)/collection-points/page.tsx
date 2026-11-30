@@ -1,14 +1,24 @@
 import { MapPin, Search } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { requirePageActor } from "@/server/authorization";
-import { getCollectionPoints } from "@/server/services/queries";
+import { getCollectionPoints, getCollectionPointsPage } from "@/server/services/queries";
+import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { DeactivatePointForm, EditPointForm, PointForm } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
+import { Pagination } from "@/components/pagination";
 import { PointMap } from "@/components/point-map";
 
-export default async function CollectionPointsPage() {
+export default async function CollectionPointsPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const params = await searchParams;
   const actor = await requirePageActor();
-  const points = await getCollectionPoints();
+  const [points, pointsPage] = await Promise.all([
+    getCollectionPoints(),
+    getCollectionPointsPage(parsePageParams(params)),
+  ]);
   const editable = actor.role !== "COLLECTOR";
   return (
     <>
@@ -19,7 +29,7 @@ export default async function CollectionPointsPage() {
         actions={
           <span className="badge badge-neutral">
             <MapPin size={12} />
-            {points.length} active points
+            {pointsPage.total} active point{pointsPage.total === 1 ? "" : "s"}
           </span>
         }
       />
@@ -46,7 +56,7 @@ export default async function CollectionPointsPage() {
               Active records only. Deactivation preserves historical collections.
             </p>
           </div>
-          <span className="badge badge-neutral">{points.length} active</span>
+          <span className="badge badge-neutral">{pointsPage.total} active</span>
         </div>
         <div className="table-toolbar">
           <span className="field-help">Organization-scoped · coordinates use decimal degrees</span>
@@ -68,7 +78,7 @@ export default async function CollectionPointsPage() {
               </tr>
             </thead>
             <tbody>
-              {points.map((point) => {
+              {pointsPage.items.map((point) => {
                 const reading = point.readings[0];
                 return (
                   <tr key={point.id}>
@@ -130,7 +140,7 @@ export default async function CollectionPointsPage() {
                   </tr>
                 );
               })}
-              {points.length === 0 && (
+              {pointsPage.items.length === 0 && (
                 <tr>
                   <td colSpan={editable ? 7 : 6} className="empty-state">
                     No active points yet. Create a point to begin.
@@ -140,6 +150,7 @@ export default async function CollectionPointsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination basePath="/collection-points" result={pointsPage} searchParams={params} label="points" />
       </section>
       <p className="field-help" style={{ marginTop: 12 }}>
         <Search size={12} style={{ verticalAlign: "-2px", marginRight: 4 }} />

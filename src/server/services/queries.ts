@@ -1,4 +1,5 @@
 import { DataQuality, Prisma, WasteCategory } from "@/generated/prisma/client";
+import { pageWindow, parsePageParams, type PageParams } from "@/domain/pagination";
 import { withPageActor } from "@/server/authorization";
 import { prisma } from "@/server/db";
 
@@ -191,47 +192,55 @@ export async function getReportOptions() {
   });
 }
 
+/** Full active register, used by the map and the scheduling selects. */
 export async function getCollectionPoints() {
-  return withPageActor(undefined, async (actor) => {
-    const now = Date.now();
-    const points = await prisma.collectionPoint.findMany({
-      where: { organizationId: actor.organizationId, isActive: true },
-      include: {
-        readings: {
-          orderBy: { recordedAt: "desc" },
-          take: 1,
-          select: { fillPct: true, isSimulated: true, source: true, qualityStatus: true, recordedAt: true },
-        },
-      },
-      orderBy: [{ zone: "asc" }, { code: "asc" }],
-    });
-    return points.map((point) => ({
-      ...point,
-      readings: point.readings.map((reading) => ({
-        ...reading,
-        qualityStatus:
-          now - reading.recordedAt.getTime() > STALE_AFTER_MS ? DataQuality.STALE : reading.qualityStatus,
-      })),
-    }));
-  });
+  const page = await getCollectionPointsInternal(parsePageParams({}, 500));
+  return page.items;
 }
 
-export async function getCollections() {
+export async function getCollections(params: PageParams = parsePageParams()) {
   return withPageActor(undefined, async (actor) => {
     const where: Prisma.CollectionWhereInput =
       actor.role === "COLLECTOR"
         ? { organizationId: actor.organizationId, assignedCollectorId: actor.id }
         : { organizationId: actor.organizationId };
-    return prisma.collection.findMany({
-      where,
-      include: {
-        point: { select: { id: true, code: true, name: true, zone: true, latitude: true, longitude: true } },
-        assignedCollector: { select: { id: true, fullName: true } },
-        materials: true,
+    const total = await prisma.collection.count({ where });
+    const { skip, take, ...meta } = pageWindow(total, params);
+    return { ...meta, items: await readCollections(where, skip, take) };
+  });
+}
+
+function readCollections(where: Prisma.CollectionWhereInput, skip: number, take: number) {
+  return prisma.collection.findMany({
+    where,
+    include: {
+      point: { select: { id: true, code: true, name: true, zone: true, latitude: true, longitude: true } },
+      assignedCollector: { select: { id: true, fullName: true } },
+      materials: true,
+    },
+    orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
+    skip,
+    take,
+  });
+}
+
+/** Every distinct point that still has scheduled work, for the route preview. */
+export async function getScheduledRouteStops() {
+  return withPageActor(undefined, async (actor) => {
+    const rows = await prisma.collection.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        status: "SCHEDULED",
+        ...(actor.role === "COLLECTOR" ? { assignedCollectorId: actor.id } : {}),
       },
-      orderBy: [{ scheduledAt: "desc" }],
-      take: 200,
+      distinct: ["pointId"],
+      select: {
+        point: { select: { id: true, code: true, name: true, latitude: true, longitude: true } },
+      },
+      orderBy: { pointId: "asc" },
+      take: 500,
     });
+    return rows.map((row) => row.point);
   });
 }
 
@@ -245,32 +254,45 @@ export async function getActiveCollectors() {
   });
 }
 
-export async function getRequests() {
+export async function getRequests(params: PageParams = parsePageParams()) {
   return withPageActor(["ADMIN", "SUPERVISOR"], async (actor) => {
-    return prisma.collectionRequest.findMany({
-      where: { organizationId: actor.organizationId },
+    const where: Prisma.CollectionRequestWhereInput = { organizationId: actor.organizationId };
+    const total = await prisma.collectionRequest.count({ where });
+    const { skip, take, ...meta } = pageWindow(total, params);
+    const items = await prisma.collectionRequest.findMany({
+      where,
       include: { point: { select: { code: true, name: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip,
+      take,
     });
+    return { ...meta, items };
   });
 }
 
-export async function getAuditEvents() {
+export async function getAuditEvents(params: PageParams = parsePageParams()) {
   return withPageActor(["ADMIN"], async (actor) => {
-    return prisma.auditLog.findMany({
-      where: { organizationId: actor.organizationId },
+    const where: Prisma.AuditLogWhereInput = { organizationId: actor.organizationId };
+    const total = await prisma.auditLog.count({ where });
+    const { skip, take, ...meta } = pageWindow(total, params);
+    const items = await prisma.auditLog.findMany({
+      where,
       include: { actor: { select: { fullName: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 500,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip,
+      take,
     });
+    return { ...meta, items };
   });
 }
 
-export async function getUsers() {
+export async function getUsers(params: PageParams = parsePageParams()) {
   return withPageActor(["ADMIN"], async (actor) => {
-    return prisma.user.findMany({
-      where: { organizationId: actor.organizationId },
+    const where: Prisma.UserWhereInput = { organizationId: actor.organizationId };
+    const total = await prisma.user.count({ where });
+    const { skip, take, ...meta } = pageWindow(total, params);
+    const items = await prisma.user.findMany({
+      where,
       select: {
         id: true,
         email: true,
@@ -280,8 +302,52 @@ export async function getUsers() {
         lastLoginAt: true,
         createdAt: true,
       },
-      orderBy: { fullName: "asc" },
+      orderBy: [{ fullName: "asc" }, { id: "asc" }],
+      skip,
+      take,
     });
+    return { ...meta, items };
+  });
+}
+
+/** Paginated table view; the map and form selects still use the full list. */
+export async function getCollectionPointsPage(params: PageParams = parsePageParams()) {
+  return getCollectionPointsInternal(params);
+}
+
+async function getCollectionPointsInternal(params?: PageParams) {
+  return withPageActor(undefined, async (actor) => {
+    const now = Date.now();
+    const where: Prisma.CollectionPointWhereInput = {
+      organizationId: actor.organizationId,
+      isActive: true,
+    };
+    const total = await prisma.collectionPoint.count({ where });
+    const { skip, take, ...meta } = pageWindow(total, params ?? parsePageParams({}, 500));
+    const points = await prisma.collectionPoint.findMany({
+      where,
+      include: {
+        readings: {
+          orderBy: { recordedAt: "desc" },
+          take: 1,
+          select: { fillPct: true, isSimulated: true, source: true, qualityStatus: true, recordedAt: true },
+        },
+      },
+      orderBy: [{ zone: "asc" }, { code: "asc" }, { id: "asc" }],
+      skip,
+      take,
+    });
+    return {
+      ...meta,
+      items: points.map((point) => ({
+        ...point,
+        readings: point.readings.map((reading) => ({
+          ...reading,
+          qualityStatus:
+            now - reading.recordedAt.getTime() > STALE_AFTER_MS ? DataQuality.STALE : reading.qualityStatus,
+        })),
+      })),
+    };
   });
 }
 

@@ -1,8 +1,10 @@
 import { Inbox } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { getRequests } from "@/server/services/queries";
+import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { RequestControls } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
+import { Pagination } from "@/components/pagination";
 
 const tones: Record<string, string> = {
   OPEN: "badge-amber",
@@ -11,8 +13,10 @@ const tones: Record<string, string> = {
   REJECTED: "badge-red",
 };
 
-export default async function RequestsPage() {
-  const requests = await getRequests();
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const params = await searchParams;
+  const requestsPage = await getRequests(parsePageParams(params));
+  const requests = requestsPage.items;
   return (
     <>
       <PageHeading
@@ -26,7 +30,7 @@ export default async function RequestsPage() {
               requests.filter((request) => request.status === "OPEN" || request.status === "ACKNOWLEDGED")
                 .length
             }{" "}
-            open
+            open on this page
           </span>
         }
       />
@@ -42,9 +46,12 @@ export default async function RequestsPage() {
           <div>
             <h2 className="panel-title">Intake ledger</h2>
             <p className="panel-subtitle">
-              Requests are organization-scoped and limited to 1,000 characters.
+              Requests are organization-scoped and limited to 1,000 characters. Newest first.
             </p>
           </div>
+          <span className="badge badge-neutral">
+            {requestsPage.total} request{requestsPage.total === 1 ? "" : "s"}
+          </span>
         </div>
         <div className="data-table-wrap">
           <table className="data-table">
@@ -107,6 +114,7 @@ export default async function RequestsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination basePath="/requests" result={requestsPage} searchParams={params} label="requests" />
       </section>
     </>
   );

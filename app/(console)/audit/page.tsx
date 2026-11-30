@@ -1,10 +1,14 @@
 import { ShieldCheck } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { getAuditEvents } from "@/server/services/queries";
+import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { PageHeading } from "@/components/page-heading";
+import { Pagination } from "@/components/pagination";
 
-export default async function AuditPage() {
-  const events = await getAuditEvents();
+export default async function AuditPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const params = await searchParams;
+  const auditPage = await getAuditEvents(parsePageParams(params));
+  const events = auditPage.items;
   return (
     <>
       <PageHeading
@@ -22,9 +26,11 @@ export default async function AuditPage() {
         <div className="panel-head">
           <div>
             <h2 className="panel-title">Recorded events</h2>
-            <p className="panel-subtitle">Latest 500 · newest first</p>
+            <p className="panel-subtitle">Newest first · append-only through the application</p>
           </div>
-          <span className="badge badge-neutral">{events.length} events</span>
+          <span className="badge badge-neutral">
+            {auditPage.total} event{auditPage.total === 1 ? "" : "s"}
+          </span>
         </div>
         <div className="data-table-wrap">
           <table className="data-table">
@@ -65,6 +71,7 @@ export default async function AuditPage() {
             </tbody>
           </table>
         </div>
+        <Pagination basePath="/audit" result={auditPage} searchParams={params} label="events" />
         <div className="panel-body">
           <p className="field-help">
             Audit records are protected by application policy, but this release does not provide a

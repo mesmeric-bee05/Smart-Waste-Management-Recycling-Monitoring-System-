@@ -2,12 +2,16 @@ import { Users, UserCog } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { getUsers } from "@/server/services/queries";
 import { requirePageActor } from "@/server/authorization";
+import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { InvitationForm, UserAccountControls } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
+import { Pagination } from "@/components/pagination";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const params = await searchParams;
   const actor = await requirePageActor(["ADMIN"]);
-  const users = await getUsers();
+  const usersPage = await getUsers(parsePageParams(params));
+  const users = usersPage.items;
   return (
     <>
       <PageHeading
@@ -32,7 +36,7 @@ export default async function SettingsPage() {
           </div>
           <span className="badge badge-neutral">
             <Users size={12} />
-            {users.length} accounts
+            {usersPage.total} account{usersPage.total === 1 ? "" : "s"}
           </span>
         </div>
         <div className="data-table-wrap">
@@ -91,6 +95,7 @@ export default async function SettingsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination basePath="/settings" result={usersPage} searchParams={params} label="accounts" />
       </section>
       <div className="simulation-banner" style={{ marginTop: 14 }}>
         <span className="badge badge-amber">SECURITY NOTE</span>

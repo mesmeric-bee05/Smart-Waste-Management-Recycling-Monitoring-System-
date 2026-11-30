@@ -23,10 +23,29 @@ const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// The dev preview tunnel forwards `x-forwarded-host` as an internal address, so
+// Next.js rejects Server Actions unless the browser origin is explicitly
+// allowed. Only apply this in development: a production deployment pins
+// AUTH_URL and forwards the real Host header, so the built-in same-origin
+// check must stay strict there.
+const devServerActions =
+  process.env.NODE_ENV === "production"
+    ? undefined
+    : {
+        allowedOrigins: [
+          "localhost:3000",
+          "127.0.0.1:3000",
+          "*.freebuff.site",
+          "*.agent37.app",
+          ...extraDevOrigins,
+        ],
+      };
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   allowedDevOrigins: ["localhost", "127.0.0.1", "*.freebuff.site", "*.agent37.app", ...extraDevOrigins],
+  experimental: { serverActions: devServerActions },
   output: "standalone",
   serverExternalPackages: ["argon2", "@prisma/client", "@prisma/adapter-pg", "pg"],
   poweredByHeader: false,

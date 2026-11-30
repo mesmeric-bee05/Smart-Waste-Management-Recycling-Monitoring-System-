@@ -59,18 +59,23 @@ async function loadSharedStore(): Promise<SharedStore | null> {
     const schema = getPostgresSchema(connectionString);
     if (!/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(schema)) return null;
     const table = `"${schema}"."${RATE_LIMIT_TABLE}"`;
-    try {
-      await prisma.$executeRawUnsafe(
-        `CREATE TABLE IF NOT EXISTS ${table} (` +
-          `"key" text PRIMARY KEY, "count" integer NOT NULL, "reset_at" timestamptz NOT NULL)`,
-      );
-    } catch {
-      // A least-privilege runtime role cannot run DDL. The migration creates the
-      // table, so verify it exists instead of silently falling back to memory.
-      const existing = await prisma.$queryRawUnsafe<Array<{ present: string | null }>>(
-        `SELECT to_regclass('${schema}.${RATE_LIMIT_TABLE}')::text AS present`,
-      );
-      if (!existing[0]?.present) return null;
+    // Check before attempting DDL: the least-privilege runtime role is deliberately
+    // denied CREATE on the schema, and a failed statement would be logged as an
+    // error on every cold start. The migration creates the table up front.
+    const existing = await prisma.$queryRawUnsafe<Array<{ present: string | null }>>(
+      `SELECT to_regclass('${schema}.${RATE_LIMIT_TABLE}')::text AS present`,
+    );
+    if (!existing[0]?.present) {
+      try {
+        await prisma.$executeRawUnsafe(
+          `CREATE TABLE IF NOT EXISTS ${table} (` +
+            `"key" text PRIMARY KEY, "count" integer NOT NULL, "reset_at" timestamptz NOT NULL)`,
+        );
+      } catch {
+        // No DDL rights and no table (for example a fresh database): fall back to
+        // the in-process limiter rather than failing requests.
+        return null;
+      }
     }
     return {
       async increment(key, windowMs) {

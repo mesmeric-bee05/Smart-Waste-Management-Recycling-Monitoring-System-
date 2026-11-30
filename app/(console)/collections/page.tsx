@@ -1,9 +1,16 @@
 import { CalendarClock } from "lucide-react";
 import { formatUtcDate, formatUtcDateTime } from "@/domain/date-format";
 import { requirePageActor } from "@/server/authorization";
-import { getActiveCollectors, getCollectionPoints, getCollections } from "@/server/services/queries";
+import {
+  getActiveCollectors,
+  getCollectionPoints,
+  getCollections,
+  getScheduledRouteStops,
+} from "@/server/services/queries";
+import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { CollectionControls, ScheduleForm } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
+import { Pagination } from "@/components/pagination";
 import { RoutePreview } from "@/components/route-preview";
 
 const statusTone: Record<string, string> = {
@@ -14,29 +21,17 @@ const statusTone: Record<string, string> = {
   CANCELLED: "badge-neutral",
 };
 
-export default async function CollectionsPage() {
+export default async function CollectionsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const params = await searchParams;
+  const pageParams = parsePageParams(params);
   const actor = await requirePageActor();
-  const [collections, points, collectors] = await Promise.all([
-    getCollections(),
+  const [collectionsPage, points, collectors, routeStops] = await Promise.all([
+    getCollections(pageParams),
     getCollectionPoints(),
     actor.role === "COLLECTOR" ? Promise.resolve([]) : getActiveCollectors(),
+    getScheduledRouteStops(),
   ]);
-  const routeStops = [
-    ...new Map(
-      collections
-        .filter((collection) => collection.status === "SCHEDULED")
-        .map((collection) => [
-          collection.point.id,
-          {
-            id: collection.point.id,
-            code: collection.point.code,
-            name: collection.point.name,
-            latitude: collection.point.latitude,
-            longitude: collection.point.longitude,
-          },
-        ]),
-    ).values(),
-  ];
+  const collections = collectionsPage.items;
   return (
     <>
       <PageHeading
@@ -66,10 +61,12 @@ export default async function CollectionsPage() {
           <div>
             <h2 className="panel-title">Collection ledger</h2>
             <p className="panel-subtitle">
-              Showing the most recent 200 records; collectors see only their assigned work.
+              Newest scheduled work first; collectors see only their assigned work.
             </p>
           </div>
-          <span className="badge badge-neutral">{collections.length} records</span>
+          <span className="badge badge-neutral">
+            {collectionsPage.total} record{collectionsPage.total === 1 ? "" : "s"}
+          </span>
         </div>
         <div className="data-table-wrap">
           <table className="data-table">
@@ -136,6 +133,12 @@ export default async function CollectionsPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          basePath="/collections"
+          result={collectionsPage}
+          searchParams={params}
+          label="collections"
+        />
       </section>
       <div className="simulation-banner" style={{ marginTop: 14 }}>
         <span className="badge badge-simulated">PROVENANCE</span>
