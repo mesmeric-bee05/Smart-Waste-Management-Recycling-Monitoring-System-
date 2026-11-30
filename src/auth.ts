@@ -11,6 +11,7 @@ import { buildAuthCookieOverrides, resolveAuthCookiePolicy } from "@/server/auth
 
 const authCookiePolicy = resolveAuthCookiePolicy(process.env);
 const validRoles = ["ADMIN", "SUPERVISOR", "COLLECTOR"] as const;
+const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,
   memoryCost: 19456,
@@ -58,7 +59,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // explicit opt-in) is present, and rejects requests otherwise. The proxy also
   // enforces ALLOWED_HOSTS when a deployment configures it.
   secret: authSecret,
-  session: { strategy: "jwt", maxAge: 20 * 60, updateAge: 5 * 60 },
+  // Session lifetime: the cookie is refreshed while someone is working
+  // (updateAge) and ends after eight hours regardless, so a shift does not get
+  // cut off mid-task by a 20-minute timer while a forgotten session on a shared
+  // machine still expires the same day.
+  session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS, updateAge: 15 * 60 },
   pages: { signIn: "/login" },
   cookies: buildAuthCookieOverrides(authCookiePolicy),
   providers: [

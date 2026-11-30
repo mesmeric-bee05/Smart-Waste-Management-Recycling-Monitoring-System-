@@ -31,8 +31,8 @@ export default async function AccountPage() {
           <h2 className="panel-title">{actor.fullName}</h2>
           <p className="panel-subtitle">{actor.email}</p>
           <p className="field-help">
-            Role: {actor.role} · Sessions use short-lived, HTTP-only cookies and expire after 20 minutes of
-            inactivity.
+            Role: {actor.role} · Sessions use HTTP-only cookies, refresh while you work and end after eight
+            hours.
           </p>
         </div>
       </section>

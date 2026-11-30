@@ -268,7 +268,11 @@ export async function changePasswordAction(
       newPassword: get(form, "newPassword"),
       confirmPassword: get(form, "confirmPassword"),
     });
-    return { ok: true, message: "Password updated. Other active sessions expire within 20 minutes." };
+    return {
+      ok: true,
+      message:
+        "Password updated. Sessions already signed in elsewhere are not revoked; they end when their cookie expires (at most eight hours).",
+    };
   } catch (error) {
     return { ok: false, message: errorText(error) };
   }

@@ -39,6 +39,18 @@ A database URL must be a direct URI such as `postgresql://<role>:<percent-encode
 
 Do not run `npm run db:seed` in Production. The initial administrator can be provisioned only through the guarded, production-only one-time bootstrap endpoint after deployment: send the minimum required identity fields in a bounded JSON body, authenticate with the protected bearer token, verify the generic `201 {"status":"created"}` result, and immediately remove the token from the secret manager and all instances. The endpoint is disabled without the token, uses a PostgreSQL advisory transaction lock, stores an Argon2id password hash, and records an audit event. Do not send the token or password through chat, query strings, logs, or an unprotected shell history. The current invitation workflow has no external mail provider, account-verification or password-reset channel; evaluate it before operational use. Public self-registration is intentionally disabled.
 
+## Render blueprint (one-service setup)
+
+The repository includes `render.yaml`, a Render Blueprint that creates a Docker web service and a managed PostgreSQL instance, wires `POSTGRES_MIGRATION_DATABASE_URL` from the database, generates `AUTH_SECRET`, `POSTGRES_APP_PASSWORD` and `CSP_FRAME_ANCESTORS`, and health-checks `/api/health`.
+
+1. Push the repository to GitHub (the Blueprint reads it from there).
+2. Render → **New → Blueprint** → select the repository → **Apply**.
+3. When Render prompts for the two `sync: false` values, set `AUTH_URL` to the service URL (`https://<service>.onrender.com`) and `POSTGRES_DATABASE_URL` to the runtime URL: the database's internal connection string with the username replaced by `wasteops_app` and the password replaced by the generated `POSTGRES_APP_PASSWORD` (copy it from the service's Environment tab). Keep the host, port, database name and `schema` parameter identical to the migration URL; the startup gate rejects mismatched targets and same-role URLs.
+4. Redeploy. `scripts/start-container.sh` applies the approved migration bundle, provisions `wasteops_app` with DML rights only, then starts the standalone server.
+5. Provision the first administrator through the guarded `POST /api/admin/bootstrap` endpoint, then remove `WASTEOPS_FIRST_ADMIN_BOOTSTRAP_TOKEN`.
+
+The free Render plan sleeps idle services and its PostgreSQL instance expires after 30 days; use a paid plan for anything beyond a short evaluation. The Blueprint has not been executed against a live Render account from this environment, so treat step 3-4 as untested until the first deploy completes.
+
 ## Remaining Production security and operations gates
 
 The user explicitly authorized the current release attempt despite these open items. Their acceptance authorizes the requested attempt; it does not mean the items below have been verified or remediated:
