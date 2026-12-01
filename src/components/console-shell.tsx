@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { signOut } from "@/auth";
 import { Navigation } from "@/components/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -13,7 +14,12 @@ export async function ConsoleShell({
 }) {
   async function logout() {
     "use server";
-    await signOut({ redirectTo: "/login" });
+    // Clear the session cookie, then navigate with an app-relative redirect.
+    // signOut({ redirectTo }) answers with an absolute URL built from the
+    // request's internal origin, which sends a proxied deployment (preview
+    // tunnel, reverse proxy) to an address only the server can reach.
+    await signOut({ redirect: false });
+    redirect("/login");
   }
   const initials = actor.fullName
     .split(/\s+/)

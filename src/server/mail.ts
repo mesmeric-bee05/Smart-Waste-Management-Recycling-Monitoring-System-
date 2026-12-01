@@ -28,7 +28,11 @@ function fromAddress() {
 
 /** True when the deployment has enough SMTP configuration to attempt delivery. */
 export function isMailConfigured() {
-  return Boolean(smtpHost() && fromAddress());
+  // A username without a password cannot authenticate, so treat that half-filled
+  // configuration as "not configured" and fall back to the copyable link instead
+  // of attempting (and failing) a delivery on every invitation.
+  const hasCredentials = Boolean(process.env.SMTP_USER?.trim()) === Boolean(process.env.SMTP_PASSWORD);
+  return Boolean(smtpHost() && fromAddress() && hasCredentials);
 }
 
 function getTransporter(): Transporter {
