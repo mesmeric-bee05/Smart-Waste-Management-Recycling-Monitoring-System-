@@ -10,10 +10,7 @@ const file = "app/landing.css";
 const marker = "/* contrast: small muted labels */";
 let source = readFileSync(file, "utf8");
 
-source = source.replace(
-  /(\.lo-fact__note\s*\{[^}]*?color:\s*)var\(--lo-ink-muted\)/,
-  "$1var(--lo-ink-soft)",
-);
+source = source.replace(/(\.lo-fact__note\s*\{[^}]*?color:\s*)var\(--lo-ink-muted\)/, "$1var(--lo-ink-soft)");
 
 if (!source.includes(marker)) {
   source += `\n${marker}\n.lo-capability__tag,\n.lo-chain__subject,\n.lo-steps__note,\n.lo-scenarios__note,\n.lo-roles__note,\n.lo-report__foot > p,\n.lo-ledger__note,\n.lo-ledger__rows time,\n.lo-ledger__rows em,\n.lo-footer__inner > p,\n.lo-footer__legal > span,\n.wos-screen__chrome em {\n  color: #465f59;\n}\n`;

@@ -1,11 +1,11 @@
-2026-12-05T18:47:22.014Z captured login-desktop.webp
-2026-12-05T18:47:24.914Z captured report-desktop.webp
-2026-12-05T18:47:27.733Z captured login-phone.webp
-2026-12-05T18:47:39.510Z sign-in finished at /dashboard (signed in: true)
-2026-12-05T18:47:39.510Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
-2026-12-05T18:47:42.948Z captured dashboard-desktop.webp
-2026-12-05T18:47:46.557Z captured collections-desktop.webp
-2026-12-05T18:47:49.835Z captured reports-desktop.webp
-2026-12-05T18:47:55.731Z captured settings-desktop.webp
-2026-12-05T18:48:03.315Z captured dashboard-phone.webp
-2026-12-05T18:48:03.315Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
+2026-12-05T18:59:12.432Z captured login-desktop.webp
+2026-12-05T18:59:15.329Z captured report-desktop.webp
+2026-12-05T18:59:18.097Z captured login-phone.webp
+2026-12-05T18:59:29.870Z sign-in finished at /dashboard (signed in: true)
+2026-12-05T18:59:29.870Z page says: This page couldn’t load A server error occurred. Reload to try again. Reload ERROR 3768561767
+2026-12-05T18:59:33.948Z captured dashboard-desktop.webp
+2026-12-05T18:59:37.918Z captured collections-desktop.webp
+2026-12-05T18:59:41.231Z captured reports-desktop.webp
+2026-12-05T18:59:47.706Z captured settings-desktop.webp
+2026-12-05T18:59:50.978Z captured dashboard-phone.webp
+2026-12-05T18:59:50.978Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp

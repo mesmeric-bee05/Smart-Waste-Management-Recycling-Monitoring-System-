@@ -1467,3 +1467,19 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* contrast: small muted labels */
+.lo-capability__tag,
+.lo-chain__subject,
+.lo-steps__note,
+.lo-scenarios__note,
+.lo-roles__note,
+.lo-report__foot > p,
+.lo-ledger__note,
+.lo-ledger__rows time,
+.lo-ledger__rows em,
+.lo-footer__inner > p,
+.lo-footer__legal > span,
+.wos-screen__chrome em {
+  color: #465f59;
+}
