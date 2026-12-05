@@ -1009,8 +1009,7 @@
   border: 1px solid #1d5349;
   border-radius: 16px;
   background:
-    radial-gradient(38rem 18rem at 96% -30%, rgba(45, 212, 191, 0.2), transparent 70%),
-    var(--lo-rail);
+    radial-gradient(38rem 18rem at 96% -30%, rgba(45, 212, 191, 0.2), transparent 70%), var(--lo-rail);
   box-shadow: 0 30px 50px -40px rgba(16, 50, 45, 0.75);
 }
 .lo-boundary__icon {
