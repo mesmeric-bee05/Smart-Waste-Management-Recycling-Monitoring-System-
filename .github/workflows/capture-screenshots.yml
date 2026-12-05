@@ -41,6 +41,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The capture tooling is not part of the app dependencies, so it is only
+      # installed for this job and never added to the lockfile.
+      - name: Install the capture tooling
+        run: npm install --no-save playwright sharp
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
