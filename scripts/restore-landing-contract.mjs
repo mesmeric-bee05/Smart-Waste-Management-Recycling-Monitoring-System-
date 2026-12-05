@@ -21,7 +21,10 @@ function edit(file, replacements) {
 }
 
 edit("app/page.tsx", [
-  [/Every collection,\s*<br \/>\s*<span>on the record\.<\/span>/, "Make every collection\n                <br />\n                <span>count.</span>"],
+  [
+    /Every collection,\s*<br \/>\s*<span>on the record\.<\/span>/,
+    "Make every collection\n                <br />\n                <span>count.</span>",
+  ],
   ["Submit a public request", "Submit a collection request"],
   [
     "Fictional sample data is labelled SIMULATED or SAMPLE.",

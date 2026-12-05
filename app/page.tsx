@@ -233,9 +233,9 @@ export default function HomePage() {
                 Waste collection operations
               </p>
               <h1 id="lo-hero-title">
-                Every collection,
+                Make every collection
                 <br />
-                <span>on the record.</span>
+                <span>count.</span>
               </h1>
               <p className="lo-hero__lede">
                 One workspace for the whole round: registered collection points, assigned work, recorded
@@ -247,7 +247,7 @@ export default function HomePage() {
                   Staff sign in <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link className="lo-button lo-button--ghost lo-button--large" href="/report">
-                  Submit a public request <ArrowUpRight size={15} aria-hidden="true" />
+                  Submit a collection request <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </div>
               <ul className="lo-proof" aria-label="What the workspace enforces">
@@ -567,7 +567,7 @@ export default function HomePage() {
         </div>
         <div className="lo-container lo-footer__legal">
           <span>Software-only release · no live sensors, GPS or dispatch connected.</span>
-          <span>Fictional sample data is labelled SIMULATED or SAMPLE.</span>
+          <span>Fictional example values only. Sample data is labelled SIMULATED or SAMPLE.</span>
         </div>
       </footer>
     </div>
