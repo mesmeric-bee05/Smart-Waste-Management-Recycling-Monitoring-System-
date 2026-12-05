@@ -8,7 +8,8 @@ import AxeBuilder from "@axe-core/playwright";
 const browser = await chromium.launch({
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
-const page = await browser.newPage();
+const context = await browser.newContext();
+const page = await context.newPage();
 await page.goto("http://127.0.0.1:3000/", { waitUntil: "networkidle" });
 const results = await new AxeBuilder({ page })
   .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
