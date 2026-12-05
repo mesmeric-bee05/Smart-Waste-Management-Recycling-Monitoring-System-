@@ -428,7 +428,7 @@
 .lo-fact__note {
   display: block;
   margin-top: 5px;
-  color: var(--lo-ink-muted);
+  color: var(--lo-ink-soft);
   font-size: 11px;
   line-height: 1.55;
 }
