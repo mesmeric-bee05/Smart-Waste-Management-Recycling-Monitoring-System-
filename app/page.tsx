@@ -201,7 +201,9 @@ export default function HomePage() {
             </span>
             <span className="lo-brand__name">WasteOps</span>
             <span className="lo-brand__divider" aria-hidden="true" />
-            <span className="lo-brand__descriptor">Circular operations</span>
+            <span className="lo-brand__descriptor" aria-hidden="true">
+              Circular operations
+            </span>
           </Link>
 
           <nav className="lo-nav" aria-label="Landing page sections">
