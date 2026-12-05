@@ -5,86 +5,31 @@
 
 Running 16 tests using 1 worker
 
-[WebServer] (node:3597) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+[WebServer] (node:3593) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
 [WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
-  ✓   1 [chromium] › tests/e2e/roles.spec.ts:68:3 › admin: every console page is allowed or denied exactly as the role matrix says (11.5s)
-  ✓   2 [chromium] › tests/e2e/roles.spec.ts:68:3 › supervisor: every console page is allowed or denied exactly as the role matrix says (5.4s)
-  ✓   3 [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says (5.9s)
-  ✓   4 [chromium] › tests/e2e/roles.spec.ts:100:1 › every administrator console page passes the WCAG A/AA axe rules (9.2s)
-  ✓   5 [chromium] › tests/e2e/roles.spec.ts:122:1 › the mobile layout keeps every console page usable at 390 px (4.1s)
-  ✓   6 [chromium] › tests/e2e/roles.spec.ts:156:1 › report export is limited to administrators and supervisors (2.8s)
+  ✓   1 [chromium] › tests/e2e/roles.spec.ts:68:3 › admin: every console page is allowed or denied exactly as the role matrix says (11.8s)
+  ✓   2 [chromium] › tests/e2e/roles.spec.ts:68:3 › supervisor: every console page is allowed or denied exactly as the role matrix says (5.5s)
+  ✓   3 [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says (5.4s)
+  ✓   4 [chromium] › tests/e2e/roles.spec.ts:100:1 › every administrator console page passes the WCAG A/AA axe rules (9.6s)
+  ✓   5 [chromium] › tests/e2e/roles.spec.ts:122:1 › the mobile layout keeps every console page usable at 390 px (4.4s)
+  ✓   6 [chromium] › tests/e2e/roles.spec.ts:156:1 › report export is limited to administrators and supervisors (2.6s)
   ✓   7 [chromium] › tests/e2e/roles.spec.ts:172:1 › collector sees only work assigned to them and cannot act on another role's pages (2.3s)
-  ✓   8 [chromium] › tests/e2e/roles.spec.ts:200:1 › supervisor can advance the simulated feed and administrator can read the audit trail (3.3s)
-  ✘   9 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (1.3s)
-  ✘  10 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (retry #1) (1.2s)
-  ✓  11 [chromium] › tests/e2e/smoke.spec.ts:47:1 › staff sign-in is invitation-only and the password visibility control works (804ms)
-  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:76:1 › server-rendered pages hydrate without locale/time-zone console errors (2.1s)
-  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:104:1 › resident can submit a fictional public request and receives a safe reference (626ms)
-  ✓  14 [chromium] › tests/e2e/smoke.spec.ts:114:1 › administrator can sign in, see simulation provenance, export CSV, and use an accessible dashboard (2.3s)
-  ✘  15 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (20.4s)
-  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (retry #1) (1.8s)
+  ✓   8 [chromium] › tests/e2e/roles.spec.ts:200:1 › supervisor can advance the simulated feed and administrator can read the audit trail (3.5s)
+  ✓   9 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (1.7s)
+  ✓  10 [chromium] › tests/e2e/smoke.spec.ts:47:1 › staff sign-in is invitation-only and the password visibility control works (752ms)
+  ✓  11 [chromium] › tests/e2e/smoke.spec.ts:76:1 › server-rendered pages hydrate without locale/time-zone console errors (2.1s)
+  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:104:1 › resident can submit a fictional public request and receives a safe reference (649ms)
+  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:114:1 › administrator can sign in, see simulation provenance, export CSV, and use an accessible dashboard (2.4s)
+  ✘  14 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (20.4s)
+  ✓  15 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (retry #1) (1.9s)
 [WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/kpi-orb.tsx:28:40)
 [WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/bin-visualization.tsx:21:48)
 [WebServer] [browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-  ✓  17 [chromium] › tests/e2e/smoke.spec.ts:165:1 › administrator can enable optional telemetry 3D without motion under reduced-motion preference (3.7s)
-  ✓  18 [chromium] › tests/e2e/smoke.spec.ts:204:1 › public request page meets WCAG A/AA checks (596ms)
+  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:165:1 › administrator can enable optional telemetry 3D without motion under reduced-motion preference (3.6s)
+  ✓  17 [chromium] › tests/e2e/smoke.spec.ts:204:1 › public request page meets WCAG A/AA checks (629ms)
 
 
-  1) [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data 
-
-    Error: expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 7
-
-    - Array []
-    + Array [
-    +   Object {
-    +     "help": "Elements must meet minimum color contrast ratio thresholds",
-    +     "id": "color-contrast",
-    +     "impact": "serious",
-    +   },
-    + ]
-
-      30 |     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      31 |     .analyze();
-    > 32 |   expect(accessibility.violations.map(({ id, impact, help }) => ({ id, impact, help }))).toEqual([]);
-         |                                                                                          ^
-      33 |
-      34 |   for (const width of [768, 390]) {
-      35 |     await page.setViewportSize({ width, height: 900 });
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:32:90
-
-    Error Context: test-results/smoke-public-landing-route-71592-abels-its-illustrative-data-chromium/error-context.md
-
-    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
-
-    Error: expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 7
-
-    - Array []
-    + Array [
-    +   Object {
-    +     "help": "Elements must meet minimum color contrast ratio thresholds",
-    +     "id": "color-contrast",
-    +     "impact": "serious",
-    +   },
-    + ]
-
-      30 |     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      31 |     .analyze();
-    > 32 |   expect(accessibility.violations.map(({ id, impact, help }) => ({ id, impact, help }))).toEqual([]);
-         |                                                                                          ^
-      33 |
-      34 |   for (const width of [768, 390]) {
-      35 |     await page.setViewportSize({ width, height: 900 });
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:32:90
-
-    Error Context: test-results/smoke-public-landing-route-71592-abels-its-illustrative-data-chromium-retry1/error-context.md
-
-  2) [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management 
+  1) [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management 
 
     Error: expect(page).toHaveURL(expected) failed
 
@@ -110,8 +55,6 @@ Running 16 tests using 1 worker
 
     Error Context: test-results/smoke-collector-cannot-ent-5c5e7-tor-only-account-management-chromium/error-context.md
 
-  1 failed
-    [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data 
   1 flaky
     [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management 
-  14 passed (1.4m)
+  15 passed (1.4m)
