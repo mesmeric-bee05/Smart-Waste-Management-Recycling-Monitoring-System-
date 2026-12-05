@@ -1,15 +1,17 @@
 name: Capture product screenshots
 
 # Real captures of the running deployment, committed to public/screenshots so the
-# landing page can show them. Runs manually and whenever the capture tooling
-# changes.
+# landing page can show them. Runs manually and whenever the capture tooling or the
+# screenshot section changes.
 on:
   workflow_dispatch:
   push:
     paths:
       - "scripts/capture-screenshots.mjs"
       - "scripts/wire-landing-screens.mjs"
+      - "scripts/wire-invite-panel.mjs"
       - "app/product-screens.tsx"
+      - "app/product-screens.css"
       - ".github/workflows/capture-screenshots.yml"
 
 permissions:
@@ -49,10 +51,11 @@ jobs:
 
       # Runs after npm ci because the repository's Prettier config loads the
       # Prisma plugin, which only exists once dependencies are installed.
-      - name: Prepare the landing page and format the tooling
+      - name: Prepare the landing page and the invitation panel
         run: |
           node scripts/wire-landing-screens.mjs
-          npx prettier --write app/page.tsx app/product-screens.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs .github/workflows/capture-screenshots.yml
+          node scripts/wire-invite-panel.mjs
+          npx prettier --write app/page.tsx app/product-screens.tsx "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs scripts/wire-invite-panel.mjs .github/workflows/capture-screenshots.yml
 
       # tee keeps the whole run in capture-report.txt, and `exit 0` lets the
       # commit step always publish that report.
@@ -70,7 +73,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch capture-report.txt
-          git add app/page.tsx app/product-screens.tsx scripts public/screenshots capture-report.txt
+          git add app/page.tsx app/product-screens.tsx app/product-screens.css "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts public/screenshots capture-report.txt
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
