@@ -51,17 +51,22 @@ jobs:
           node scripts/wire-landing-screens.mjs
           npx prettier --write app/page.tsx app/product-screens.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs .github/workflows/capture-screenshots.yml
 
+      # tee keeps the whole run in capture-report.txt, and `exit 0` lets the
+      # commit step always publish that report.
       - name: Capture the pages
         env:
           WASTEOPS_EMAIL: ${{ secrets.WASTEOPS_EMAIL }}
           WASTEOPS_PASSWORD: ${{ secrets.WASTEOPS_PASSWORD }}
-        run: node scripts/capture-screenshots.mjs
+        run: |
+          node scripts/capture-screenshots.mjs 2>&1 | tee -a capture-report.txt
+          exit 0
 
       - name: Commit the captures and the report
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch capture-report.txt
           git add app/page.tsx app/product-screens.tsx scripts public/screenshots capture-report.txt
           if git diff --cached --quiet; then
             echo "Nothing changed."
