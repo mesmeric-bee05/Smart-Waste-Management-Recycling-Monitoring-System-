@@ -1,13 +1,12 @@
 /*
  * Capture real screenshots from the live deployment.
  *
- * Public pages are always captured. Signed-in console pages are captured when
- * WASTEOPS_EMAIL and WASTEOPS_PASSWORD are present (the workflow passes them
- * from repository secrets).
+ * Public pages are captured first, then the console pages are captured after
+ * signing in with WASTEOPS_EMAIL and WASTEOPS_PASSWORD (passed from repository
+ * secrets). Without those secrets only the public pages are captured.
  *
- * Writes public/screenshots/<page>-<device>.webp and a capture-report.txt that
- * the workflow commits even when the run fails, so the log is readable from the
- * repository.
+ * Writes public/screenshots/<page>-<device>.webp and capture-report.txt, which
+ * the workflow commits so a failed run can be read from the repository.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -27,59 +26,35 @@ const record = (message) => {
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 390, height: 844 };
 
-const shots = [
-  { file: "dashboard-desktop.webp", route: "/dashboard", viewport: desktop, width: 960, signedIn: true },
-  { file: "collections-desktop.webp", route: "/collections", viewport: desktop, width: 960, signedIn: true },
-  { file: "reports-desktop.webp", route: "/reports", viewport: desktop, width: 960, signedIn: true },
-  { file: "settings-desktop.webp", route: "/settings", viewport: desktop, width: 960, signedIn: true },
-  { file: "dashboard-phone.webp", route: "/dashboard", viewport: phone, width: 390, signedIn: true },
-  { file: "login-desktop.webp", route: "/login", viewport: desktop, width: 960, signedIn: false },
-  { file: "report-desktop.webp", route: "/report", viewport: desktop, width: 960, signedIn: false },
-  { file: "login-phone.webp", route: "/login", viewport: phone, width: 390, signedIn: false },
+const publicShots = [
+  { file: "login-desktop.webp", route: "/login", viewport: desktop, width: 960 },
+  { file: "report-desktop.webp", route: "/report", viewport: desktop, width: 960 },
+  { file: "login-phone.webp", route: "/login", viewport: phone, width: 390 },
 ];
 
-const email = process.env.WASTEOPS_EMAIL;
-const password = process.env.WASTEOPS_PASSWORD;
+const consoleShots = [
+  { file: "dashboard-desktop.webp", route: "/dashboard", viewport: desktop, width: 960 },
+  { file: "collections-desktop.webp", route: "/collections", viewport: desktop, width: 960 },
+  { file: "reports-desktop.webp", route: "/reports", viewport: desktop, width: 960 },
+  { file: "settings-desktop.webp", route: "/settings", viewport: desktop, width: 960 },
+  { file: "dashboard-phone.webp", route: "/dashboard", viewport: phone, width: 390 },
+];
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ deviceScaleFactor: 1 });
 const page = await context.newPage();
 await page.emulateMedia({ reducedMotion: "reduce" });
+const captured = [];
 
 try {
-  let signedIn = false;
-  try {
-    if (email && password) {
-      await page.setViewportSize(desktop);
-      // networkidle plus a pause lets the sign-in form hydrate before it is used.
-      await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 60000 });
-      await page.waitForTimeout(1500);
-      await page.fill('input[name="email"]', email);
-      await page.fill('input[name="password"]', password);
-      await page.click('button[type="submit"]');
-      await page.waitForTimeout(8000);
-      signedIn = new URL(page.url()).pathname.startsWith("/dashboard");
-      const flash = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, " ").slice(0, 240);
-      record(`sign-in finished at ${new URL(page.url()).pathname} (signed in: ${signedIn})`);
-      record(`page says: ${flash}`);
-    } else {
-      record("no WASTEOPS_EMAIL/WASTEOPS_PASSWORD secrets; public pages only");
-    }
-  } catch (error) {
-    record(`sign-in failed: ${error.message}`);
-  }
-
-  const captured = [];
-  for (const shot of shots) {
-    if (shot.signedIn && !signedIn) {
-      record(`skipped ${shot.file}: needs a signed-in session`);
-      continue;
-    }
+  const capture = async (shot) => {
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       try {
         await page.setViewportSize(shot.viewport);
-        await page.goto(`${baseUrl}${shot.route}`, { waitUntil: "networkidle", timeout: 45000 });
-        await page.waitForTimeout(1200);
+        // domcontentloaded plus a paint pause is steadier than networkidle, which
+        // the heavier console pages never reach inside the timeout.
+        await page.goto(`${baseUrl}${shot.route}`, { waitUntil: "domcontentloaded", timeout: 45000 });
+        await page.waitForTimeout(2500);
         const pathname = new URL(page.url()).pathname;
         if (pathname !== shot.route) {
           throw new Error(`redirected to ${pathname}`);
@@ -91,7 +66,7 @@ try {
           .toFile(path.join(outputDirectory, shot.file));
         record(`captured ${shot.file}`);
         captured.push(shot.file);
-        break;
+        return true;
       } catch (error) {
         record(`attempt ${attempt} failed for ${shot.file}: ${error.message}`);
         if (attempt < 2) {
@@ -99,8 +74,45 @@ try {
         }
       }
     }
+    return false;
+  };
+
+  for (const shot of publicShots) {
+    await capture(shot);
   }
-  record(`captured ${captured.length} of ${shots.length} screens`);
+
+  const email = process.env.WASTEOPS_EMAIL;
+  const password = process.env.WASTEOPS_PASSWORD;
+  let signedIn = false;
+  if (email && password) {
+    try {
+      await page.setViewportSize(desktop);
+      await page.goto(`${baseUrl}/login`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.waitForTimeout(2500);
+      await page.fill('input[name="email"]', email);
+      await page.fill('input[name="password"]', password);
+      await page.click('button[type="submit"]');
+      await page.waitForTimeout(9000);
+      signedIn = new URL(page.url()).pathname.startsWith("/dashboard");
+      const flash = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, " ").slice(0, 200);
+      record(`sign-in finished at ${new URL(page.url()).pathname} (signed in: ${signedIn})`);
+      record(`page says: ${flash}`);
+    } catch (error) {
+      record(`sign-in failed: ${error.message}`);
+    }
+  } else {
+    record("no WASTEOPS_EMAIL/WASTEOPS_PASSWORD secrets; public pages only");
+  }
+
+  if (signedIn) {
+    for (const shot of consoleShots) {
+      await capture(shot);
+    }
+  } else {
+    record("console pages skipped: needs a signed-in session");
+  }
+
+  record(`captured ${captured.length} screens: ${captured.join(", ")}`);
 } catch (error) {
   record(`capture aborted: ${error.stack ?? error.message}`);
   process.exitCode = 1;
