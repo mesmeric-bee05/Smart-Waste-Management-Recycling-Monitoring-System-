@@ -33,11 +33,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Put the screenshot section on the landing page
-        run: |
-          node scripts/wire-landing-screens.mjs
-          npx --yes prettier@3 --write app/page.tsx
-
       - name: Install dependencies
         run: npm ci
 
@@ -48,6 +43,13 @@ jobs:
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+
+      # Runs after npm ci because the repository's Prettier config loads the
+      # Prisma plugin, which only exists once dependencies are installed.
+      - name: Put the screenshot section on the landing page
+        run: |
+          node scripts/wire-landing-screens.mjs
+          npx prettier --write app/page.tsx
 
       - name: Capture the pages
         env:
