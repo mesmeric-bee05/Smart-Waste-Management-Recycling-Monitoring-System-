@@ -1,0 +1,19 @@
+/* Staff console chrome tweaks that only apply behind sign-in. */
+
+/* Count badges such as "0 records" or "25 events" must stay on one line. */
+.badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* On phones the panel header stacks instead of squeezing title and badge. */
+@media (max-width: 640px) {
+  .panel-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* A long KPI label may wrap inside its card instead of being clipped. */
+.kpi-top {
+  flex-wrap: wrap;
+}
