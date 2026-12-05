@@ -41,8 +41,11 @@ jobs:
       - name: Install the capture tooling
         run: npm install --no-save playwright sharp
 
+      # Uses the CLI of the freshly installed playwright package, not the
+      # @playwright/test CLI from the lockfile, so the browser revision matches
+      # what scripts/capture-screenshots.mjs imports.
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
 
       # Runs after npm ci because the repository's Prettier config loads the
       # Prisma plugin, which only exists once dependencies are installed.
