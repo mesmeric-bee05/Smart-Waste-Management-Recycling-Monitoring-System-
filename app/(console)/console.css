@@ -22,3 +22,9 @@
 .panel-body:has(.empty-state) .chart-wrap {
   display: none;
 }
+
+/* Panel-header actions keep their label on one line at every width. */
+.panel-head .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
