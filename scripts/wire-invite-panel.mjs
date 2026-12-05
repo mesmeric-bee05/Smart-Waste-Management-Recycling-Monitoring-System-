@@ -160,7 +160,10 @@ if (forms.includes("mailConfigured")) {
     throw new Error("Could not locate the invitation form in src/components/forms.tsx");
   }
   forms = forms.slice(0, start) + form + forms.slice(end);
-  forms = forms.replace('import { useActionState } from "react";', 'import { useActionState, useEffect, useRef, useState } from "react";');
+  forms = forms.replace(
+    'import { useActionState } from "react";',
+    'import { useActionState, useEffect, useRef, useState } from "react";',
+  );
   forms = forms.replace(
     'import { Activity, Archive, Check, Edit3, KeyRound, Plus, UserPlus, UserX } from "lucide-react";',
     'import { Activity, Archive, Check, Copy, Edit3, KeyRound, Mail, Plus, UserPlus, UserX } from "lucide-react";',

@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { Activity, Archive, Check, Edit3, KeyRound, Plus, UserPlus, UserX } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Activity, Archive, Check, Copy, Edit3, KeyRound, Mail, Plus, UserPlus, UserX } from "lucide-react";
 import type { CollectionPoint, CollectionStatus, Role, User } from "@/generated/prisma/client";
 import {
   advanceSimulationAction,
@@ -484,10 +484,40 @@ export function SimulationControl() {
   );
 }
 
-export function InvitationForm() {
+export function InvitationForm({ mailConfigured }: { mailConfigured: boolean }) {
   const [state, action, pending] = useActionState(createInvitationAction, blank);
+  const linkRef = useRef<HTMLInputElement>(null);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const absoluteLink =
     state.link && typeof window !== "undefined" ? `${window.location.origin}${state.link}` : state.link;
+
+  // A finished copy confirmation returns to its resting label, and nothing is left
+  // running once the panel unmounts.
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  async function copyLink() {
+    const field = linkRef.current;
+    if (!field) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(field.value);
+      setCopyState("copied");
+    } catch {
+      // Older or restricted browsers: select the text so it can be copied by hand.
+      field.focus();
+      field.select();
+      setCopyState("manual");
+    }
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setCopyState("idle"), 8000);
+  }
+
   return (
     <details className="panel" open={Boolean(state.link)}>
       <summary className="panel-head" style={{ cursor: "pointer", listStyle: "none" }}>
@@ -496,7 +526,9 @@ export function InvitationForm() {
           Invite team member
         </strong>
         <span className="muted" style={{ fontSize: 11 }}>
-          Emailed single-use link · expires in 7 days
+          {mailConfigured
+            ? "Emailed single-use link · expires in 7 days"
+            : "Single-use link · email not configured"}
         </span>
       </summary>
       <div className="panel-body">
@@ -531,14 +563,61 @@ export function InvitationForm() {
         {state.link && (
           <div className="invite-link">
             <p className="field-help">
-              Copy this link now — it is shown once and cannot be recovered. The invitation email contains the
-              same link; use this copy if the mail does not arrive.
+              This link is shown once and cannot be recovered. The invitation email carries the same link; use
+              this copy if the mail does not arrive.
             </p>
-            <input readOnly value={absoluteLink ?? state.link} aria-label="Invitation link" />
+            <input
+              ref={linkRef}
+              readOnly
+              value={absoluteLink ?? state.link}
+              aria-label="Invitation link"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <button className="button button-primary" type="button" onClick={copyLink}>
+              {copyState === "copied" ? <Check size={14} /> : <Copy size={14} />}
+              {copyState === "copied" ? "Link copied" : "Copy invite link"}
+            </button>
             <a className="button" href={state.link} target="_blank" rel="noreferrer">
               Open sign-up page
             </a>
+            <p className="field-help" role="status">
+              {copyState === "copied"
+                ? "Copied. Paste it into the message you send to the new member."
+                : copyState === "manual"
+                  ? "This browser blocked the clipboard. The link is selected — press Ctrl+C (⌘C on a Mac)."
+                  : "Send it by email or a secure chat; it signs the recipient up once, then stops working."}
+            </p>
           </div>
+        )}
+        {!mailConfigured && (
+          <details className="render-guide">
+            <summary>
+              <Mail size={14} /> Turn on invitation emails (Render setup)
+            </summary>
+            <ol>
+              <li>
+                In your Google Account open <strong>Security → 2-Step Verification → App passwords</strong>{" "}
+                and create a 16-character app password for “Mail”.
+              </li>
+              <li>
+                In Render open the <strong>wasteops</strong> service, then <strong>Environment</strong>.
+              </li>
+              <li>
+                Add <code>SMTP_PASSWORD</code> with that app password, and check <code>SMTP_HOST</code> is{" "}
+                <code>smtp.gmail.com</code>, <code>SMTP_PORT</code> is <code>587</code>,{" "}
+                <code>SMTP_SECURE</code> is <code>false</code>, and <code>SMTP_USER</code> and{" "}
+                <code>MAIL_FROM</code> are filled in.
+              </li>
+              <li>
+                Save the change and let Render redeploy (about two minutes). This panel then reports that
+                invitation email is ready.
+              </li>
+            </ol>
+            <p className="field-help">
+              Until then invitations still work: the single-use link appears above once and you can copy it.
+              Passwords are never emailed.
+            </p>
+          </details>
         )}
       </div>
     </details>
