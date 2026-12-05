@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { OperationsPreviewCard } from "@/components/operations-preview-card";
 import "./landing.css";
+import { ProductScreens } from "./product-screens";
 
 export const metadata: Metadata = {
   title: "Every collection, on the record",
@@ -237,9 +238,9 @@ export default function HomePage() {
                 <span>on the record.</span>
               </h1>
               <p className="lo-hero__lede">
-                One workspace for the whole round: registered collection points, assigned work,
-                recorded material weights, resident requests and period reports. Every figure comes
-                from a record your team completed — not an estimate.
+                One workspace for the whole round: registered collection points, assigned work, recorded
+                material weights, resident requests and period reports. Every figure comes from a record your
+                team completed — not an estimate.
               </p>
               <div className="lo-hero__actions">
                 <Link className="lo-button lo-button--accent lo-button--large" href="/login">
@@ -264,8 +265,7 @@ export default function HomePage() {
                 </li>
               </ul>
               <p className="lo-hero__note">
-                Accounts are issued by your organization administrator. There is no public
-                self-registration.
+                Accounts are issued by your organization administrator. There is no public self-registration.
               </p>
             </div>
 
@@ -299,9 +299,9 @@ export default function HomePage() {
               <p className="lo-eyebrow">01 · The platform</p>
               <h2 id="lo-platform-title">The whole round in one workspace.</h2>
               <p>
-                Six linked parts: registering a point, planning the work, recording what was
-                collected, answering residents, reporting the period and keeping the trail of who did
-                what. Nothing is entered twice, and nothing is reported from memory.
+                Six linked parts: registering a point, planning the work, recording what was collected,
+                answering residents, reporting the period and keeping the trail of who did what. Nothing is
+                entered twice, and nothing is reported from memory.
               </p>
             </div>
 
@@ -322,11 +322,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          className="lo-section lo-section--tinted"
-          id="workflow"
-          aria-labelledby="lo-workflow-title"
-        >
+        <section className="lo-section lo-section--tinted" id="workflow" aria-labelledby="lo-workflow-title">
           <div className="lo-container">
             <div className="lo-section__head lo-section__head--split">
               <div>
@@ -334,8 +330,8 @@ export default function HomePage() {
                 <h2 id="lo-workflow-title">One direction. No shortcuts.</h2>
               </div>
               <p>
-                A collection cannot be reported before it is completed, and a completed collection
-                cannot be erased. It is part of the record.
+                A collection cannot be reported before it is completed, and a completed collection cannot be
+                erased. It is part of the record.
               </p>
             </div>
 
@@ -345,9 +341,7 @@ export default function HomePage() {
                   <span className="lo-chain__index">{String(index + 1).padStart(2, "0")}</span>
                   <span className="lo-chain__label">{link.label}</span>
                   <span className="lo-chain__subject">{link.subject}</span>
-                  {index < chain.length - 1 ? (
-                    <span className="lo-chain__arrow" aria-hidden="true" />
-                  ) : null}
+                  {index < chain.length - 1 ? <span className="lo-chain__arrow" aria-hidden="true" /> : null}
                 </li>
               ))}
             </ul>
@@ -366,8 +360,8 @@ export default function HomePage() {
             </ol>
 
             <p className="lo-steps__note">
-              Sample bin readings and vehicle positions appear only in the opt-in simulation views,
-              and are labelled <strong>SIMULATED</strong> everywhere they are shown.
+              Sample bin readings and vehicle positions appear only in the opt-in simulation views, and are
+              labelled <strong>SIMULATED</strong> everywhere they are shown.
             </p>
           </div>
         </section>
@@ -378,8 +372,8 @@ export default function HomePage() {
               <p className="lo-eyebrow">03 · Fit</p>
               <h2 id="lo-fits-title">Built for the team that answers for the numbers.</h2>
               <p>
-                One organization per workspace, with zones inside it. The register, the schedule and
-                the report always describe the same set of records.
+                One organization per workspace, with zones inside it. The register, the schedule and the
+                report always describe the same set of records.
               </p>
             </div>
 
@@ -401,18 +395,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          className="lo-section lo-section--tinted"
-          id="roles"
-          aria-labelledby="lo-roles-title"
-        >
+        <section className="lo-section lo-section--tinted" id="roles" aria-labelledby="lo-roles-title">
           <div className="lo-container">
             <div className="lo-section__head">
               <p className="lo-eyebrow">04 · Permissions</p>
               <h2 id="lo-roles-title">Access follows the job, not the menu.</h2>
               <p>
-                Permissions are enforced on the server for every page, action and export. Hiding a
-                link is never the control — the request itself is checked.
+                Permissions are enforced on the server for every page, action and export. Hiding a link is
+                never the control — the request itself is checked.
               </p>
             </div>
 
@@ -437,8 +427,8 @@ export default function HomePage() {
             </div>
 
             <p className="lo-roles__note">
-              Sign-in is refused for suspended accounts, and protected pages redirect by role before
-              any data is read.
+              Sign-in is refused for suspended accounts, and protected pages redirect by role before any data
+              is read.
             </p>
           </div>
         </section>
@@ -449,8 +439,8 @@ export default function HomePage() {
               <p className="lo-eyebrow">05 · Reporting</p>
               <h2 id="lo-reporting-title">Reports you can defend in a meeting.</h2>
               <p>
-                Every figure is traceable to a completed collection. A report shows the scope it used,
-                the moment it was generated and who generated it.
+                Every figure is traceable to a completed collection. A report shows the scope it used, the
+                moment it was generated and who generated it.
               </p>
               <ul className="lo-checklist">
                 <li>Totals calculated on the server from completed records</li>
@@ -477,10 +467,7 @@ export default function HomePage() {
                 <div className="lo-report__foot">
                   <span className="lo-report__format">CSV</span>
                   <span className="lo-report__format">PDF</span>
-                  <p>
-                    Illustrative values only. Your report is built from records in your own
-                    workspace.
-                  </p>
+                  <p>Illustrative values only. Your report is built from records in your own workspace.</p>
                 </div>
               </div>
 
@@ -506,6 +493,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        <ProductScreens />
+
         <section className="lo-section" id="boundaries" aria-labelledby="lo-boundaries-title">
           <div className="lo-container">
             <div className="lo-boundary">
@@ -516,9 +505,9 @@ export default function HomePage() {
                 <p className="lo-boundary__eyebrow">What is not connected</p>
                 <h2 id="lo-boundaries-title">Software first. Hardware later.</h2>
                 <p>
-                  This build does not connect to physical bin sensors, live vehicle GPS, fleet
-                  dispatch systems or industrial controls. Any sample reading or vehicle position is
-                  labelled <strong>SIMULATED</strong> in the workspace, on the map and in exports.
+                  This build does not connect to physical bin sensors, live vehicle GPS, fleet dispatch
+                  systems or industrial controls. Any sample reading or vehicle position is labelled{" "}
+                  <strong>SIMULATED</strong> in the workspace, on the map and in exports.
                 </p>
               </div>
               <Link className="lo-boundary__link" href="/report">
@@ -536,8 +525,8 @@ export default function HomePage() {
                 <p className="lo-eyebrow lo-eyebrow--light">Get started</p>
                 <h2 id="lo-cta-title">Start with a single collection point.</h2>
                 <p>
-                  Sign in with an account issued by your administrator, or raise a request as a member
-                  of the public. Both routes work from any phone, tablet or desktop.
+                  Sign in with an account issued by your administrator, or raise a request as a member of the
+                  public. Both routes work from any phone, tablet or desktop.
                 </p>
               </div>
               <div className="lo-cta__actions">
