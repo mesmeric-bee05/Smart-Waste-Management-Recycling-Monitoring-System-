@@ -1451,7 +1451,6 @@
 }
 @keyframes lo-rise {
   from {
-    opacity: 0;
     transform: translateY(10px);
   }
   to {

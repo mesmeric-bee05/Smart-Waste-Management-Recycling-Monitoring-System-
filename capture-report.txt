@@ -1,12 +1,11 @@
-2026-12-05T23:31:51.513Z captured login-desktop.webp
-2026-12-05T23:31:54.433Z captured report-desktop.webp
-2026-12-05T23:31:57.282Z captured login-phone.webp
-2026-12-05T23:32:09.068Z sign-in finished at /dashboard (signed in: true)
-2026-12-05T23:32:09.069Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
-2026-12-05T23:32:13.147Z captured dashboard-desktop.webp
-2026-12-05T23:32:17.133Z captured collections-desktop.webp
-2026-12-05T23:32:20.392Z captured reports-desktop.webp
-2026-12-05T23:32:26.027Z captured settings-desktop.webp
-2026-12-05T23:32:29.063Z captured dashboard-phone.webp
-2026-12-05T23:32:29.063Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
-captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
+2026-12-05T23:43:01.848Z captured login-desktop.webp
+2026-12-05T23:43:04.840Z captured report-desktop.webp
+2026-12-05T23:43:07.589Z captured login-phone.webp
+2026-12-05T23:43:19.389Z sign-in finished at /dashboard (signed in: true)
+2026-12-05T23:43:19.390Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
+2026-12-05T23:43:23.626Z captured dashboard-desktop.webp
+2026-12-05T23:43:27.511Z captured collections-desktop.webp
+2026-12-05T23:43:30.858Z captured reports-desktop.webp
+2026-12-05T23:43:36.840Z captured settings-desktop.webp
+2026-12-05T23:43:40.217Z captured dashboard-phone.webp
+2026-12-05T23:43:40.218Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
