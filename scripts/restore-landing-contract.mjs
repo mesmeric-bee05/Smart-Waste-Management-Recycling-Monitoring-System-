@@ -2,8 +2,9 @@
  * Restores the public contract the E2E suite encodes:
  * - the hero heading reads "Make every collection count.";
  * - the hero offers one link named "Submit a collection request";
- * - the footer says the figures are fictional example values only;
  * - collectors can read the collection point register (read-only).
+ * The "Fictional example values only" sentence already comes from the
+ * operations preview card, so the footer keeps its own wording.
  * Idempotent: every replacement is a no-op once applied.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,8 +28,8 @@ edit("app/page.tsx", [
   ],
   ["Submit a public request", "Submit a collection request"],
   [
-    "Fictional sample data is labelled SIMULATED or SAMPLE.",
     "Fictional example values only. Sample data is labelled SIMULATED or SAMPLE.",
+    "Fictional sample data is labelled SIMULATED or SAMPLE.",
   ],
 ]);
 
