@@ -11,6 +11,7 @@ on:
       - "scripts/wire-landing-screens.mjs"
       - "scripts/wire-invite-panel.mjs"
       - "scripts/fix-fact-note-contrast.mjs"
+      - "scripts/restore-landing-contract.mjs"
       - "app/product-screens.tsx"
       - "app/product-screens.css"
       - ".github/workflows/capture-screenshots.yml"
@@ -57,7 +58,8 @@ jobs:
           node scripts/wire-landing-screens.mjs
           node scripts/wire-invite-panel.mjs
           node scripts/fix-fact-note-contrast.mjs
-          npx prettier --write app/page.tsx app/landing.css app/product-screens.tsx "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs scripts/wire-invite-panel.mjs scripts/fix-fact-note-contrast.mjs .github/workflows/capture-screenshots.yml
+          node scripts/restore-landing-contract.mjs
+          npx prettier --write app/page.tsx app/landing.css app/product-screens.tsx "app/(console)/settings/page.tsx" "app/(console)/collection-points/page.tsx" "app/(console)/console.css" src/components/forms.tsx src/components/navigation.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs scripts/wire-invite-panel.mjs scripts/fix-fact-note-contrast.mjs scripts/restore-landing-contract.mjs .github/workflows/capture-screenshots.yml
 
       # tee keeps the whole run in capture-report.txt, and `exit 0` lets the
       # commit step always publish that report.
@@ -69,13 +71,13 @@ jobs:
           node scripts/capture-screenshots.mjs 2>&1 | tee -a capture-report.txt
           exit 0
 
-      - name: Commit the captures and the report
+      - name: Commit the captures, the contract and the report
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch capture-report.txt
-          git add app/page.tsx app/landing.css app/product-screens.tsx app/product-screens.css "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts public/screenshots capture-report.txt
+          git add app/page.tsx app/landing.css app/product-screens.tsx app/product-screens.css "app/(console)/settings/page.tsx" "app/(console)/collection-points/page.tsx" "app/(console)/console.css" src/components/forms.tsx src/components/navigation.tsx scripts public/screenshots capture-report.txt
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
