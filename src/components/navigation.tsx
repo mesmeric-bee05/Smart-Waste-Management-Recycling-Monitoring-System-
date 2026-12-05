@@ -30,7 +30,7 @@ const links = [
     href: "/collection-points",
     label: "Collection points",
     icon: MapPin,
-    roles: ["ADMIN", "SUPERVISOR", "COLLECTOR"],
+    roles: ["ADMIN", "SUPERVISOR"],
   },
   {
     href: "/collections",
