@@ -1,7 +1,8 @@
 name: E2E report
 
-# Temporary: runs the E2E suite and commits its output so the failing test can
-# be read from the repository. Removed once the failure is fixed.
+# Temporary: runs the dev server and prints the exact axe violations the E2E
+# report only summarises, committing both logs so the failure can be fixed from
+# evidence. Removed once the suite is green.
 on:
   workflow_dispatch:
 
@@ -37,6 +38,10 @@ jobs:
       INITIAL_ADMIN_NAME: CI Administrator
       INITIAL_SUPERVISOR_EMAIL: supervisor@example.test
       INITIAL_COLLECTOR_EMAIL: collector@example.test
+      AUTH_SECRET: local-e2e-secret-local-e2e-secret-0123456789abcdef
+      INITIAL_ADMIN_PASSWORD: local-admin-password
+      INITIAL_SUPERVISOR_PASSWORD: local-supervisor-password
+      INITIAL_COLLECTOR_PASSWORD: local-collector-password
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,15 +51,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - name: Generate per-run authentication fixtures
-        shell: bash
-        run: |
-          {
-            printf 'AUTH_SECRET=%s\n' "$(openssl rand -hex 48)"
-            printf 'INITIAL_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 24)"
-            printf 'INITIAL_SUPERVISOR_PASSWORD=%s\n' "$(openssl rand -hex 24)"
-            printf 'INITIAL_COLLECTOR_PASSWORD=%s\n' "$(openssl rand -hex 24)"
-          } >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run db:generate
       - run: npm run db:deploy
@@ -64,12 +60,21 @@ jobs:
         run: |
           npm run e2e 2>&1 | tee e2e-report.txt
           exit 0
-      - name: Commit the report
+      - name: Print the axe nodes from the dev server
+        run: |
+          (npm run dev > /tmp/dev.log 2>&1 &)
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/; then break; fi
+            sleep 2
+          done
+          node scripts/axe-details.mjs 2>&1 | tee axe-details.txt
+          exit 0
+      - name: Commit the reports
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          touch e2e-report.txt
-          git add e2e-report.txt
+          touch e2e-report.txt axe-details.txt
+          git add e2e-report.txt axe-details.txt
           git commit -m "Record the E2E output" || true
           git push
