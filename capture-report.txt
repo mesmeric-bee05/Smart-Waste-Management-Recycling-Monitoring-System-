@@ -1,11 +1,20 @@
-2026-12-05T17:18:32.876Z sign-in finished at /login (signed in: false)
-2026-12-05T17:18:32.879Z form still shows email field: true
-2026-12-05T17:18:32.879Z skipped dashboard-desktop.webp: needs a signed-in session
-2026-12-05T17:18:32.879Z skipped collections-desktop.webp: needs a signed-in session
-2026-12-05T17:18:32.879Z skipped reports-desktop.webp: needs a signed-in session
-2026-12-05T17:18:32.879Z skipped settings-desktop.webp: needs a signed-in session
-2026-12-05T17:18:32.879Z skipped dashboard-phone.webp: needs a signed-in session
-2026-12-05T17:18:35.419Z captured login-desktop.webp
-2026-12-05T17:18:38.282Z captured report-desktop.webp
-2026-12-05T17:18:40.664Z captured login-phone.webp
-2026-12-05T17:18:40.664Z captured 3 of 8 screens
+2026-12-05T17:24:28.059Z sign-in finished at /dashboard (signed in: true)
+2026-12-05T17:24:28.060Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation environment No live devices or fleet data conn
+2026-12-05T17:24:32.611Z captured dashboard-desktop.webp
+2026-12-05T17:24:36.929Z captured collections-desktop.webp
+2026-12-05T17:25:21.969Z attempt 1 failed for reports-desktop.webp: page.goto: Timeout 45000ms exceeded.
+Call log:
+  - navigating to "https://wasteops.onrender.com/reports", waiting until "networkidle"
+
+2026-12-05T17:26:22.024Z attempt 2 failed for reports-desktop.webp: page.goto: Timeout 45000ms exceeded.
+Call log:
+  - navigating to "https://wasteops.onrender.com/reports", waiting until "networkidle"
+
+2026-12-05T17:26:25.802Z captured settings-desktop.webp
+2026-12-05T17:26:30.037Z captured dashboard-phone.webp
+2026-12-05T17:26:33.473Z attempt 1 failed for login-desktop.webp: redirected to /dashboard
+2026-12-05T17:26:51.931Z attempt 2 failed for login-desktop.webp: redirected to /dashboard
+2026-12-05T17:26:55.318Z captured report-desktop.webp
+2026-12-05T17:26:58.617Z attempt 1 failed for login-phone.webp: redirected to /dashboard
+2026-12-05T17:27:16.810Z attempt 2 failed for login-phone.webp: redirected to /dashboard
+2026-12-05T17:27:16.810Z captured 5 of 8 screens
