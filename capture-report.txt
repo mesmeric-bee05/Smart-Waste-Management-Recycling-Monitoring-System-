@@ -1,19 +1,11 @@
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
-╔════════════════════════════════════════════════════════════╗
-║ Looks like Playwright was just installed or updated.       ║
-║ Please run the following command to download new browsers: ║
-║                                                            ║
-║     npx playwright install                                 ║
-║                                                            ║
-║ <3 Playwright Team                                         ║
-╚════════════════════════════════════════════════════════════╝
-    at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/scripts/capture-screenshots.mjs:44:32 {
-  log: [],
-  name: 'Error'
-}
-
-Node.js v22.23.5
+2026-12-05T17:18:32.876Z sign-in finished at /login (signed in: false)
+2026-12-05T17:18:32.879Z form still shows email field: true
+2026-12-05T17:18:32.879Z skipped dashboard-desktop.webp: needs a signed-in session
+2026-12-05T17:18:32.879Z skipped collections-desktop.webp: needs a signed-in session
+2026-12-05T17:18:32.879Z skipped reports-desktop.webp: needs a signed-in session
+2026-12-05T17:18:32.879Z skipped settings-desktop.webp: needs a signed-in session
+2026-12-05T17:18:32.879Z skipped dashboard-phone.webp: needs a signed-in session
+2026-12-05T17:18:35.419Z captured login-desktop.webp
+2026-12-05T17:18:38.282Z captured report-desktop.webp
+2026-12-05T17:18:40.664Z captured login-phone.webp
+2026-12-05T17:18:40.664Z captured 3 of 8 screens
