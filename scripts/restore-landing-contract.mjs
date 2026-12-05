@@ -3,8 +3,9 @@
  * - the hero heading reads "Make every collection count.";
  * - the hero offers one link named "Submit a collection request";
  * - collectors can read the collection point register (read-only);
- * - the brand link is named by its own text, and its descriptor is hidden
- *   from the accessibility tree so the name matches what is visible.
+ * - the brand link is named by its own text;
+ * - the hero entrance never fades text, so a contrast check taken mid-load
+ *   still reads the real colours.
  * The "Fictional example values only" sentence already comes from the
  * operations preview card, so the footer keeps its own wording.
  * Idempotent: every replacement is a no-op once applied.
@@ -37,7 +38,17 @@ edit("app/page.tsx", [
     '<span className="lo-brand__descriptor">Circular operations</span>',
     '<span className="lo-brand__descriptor" aria-hidden="true">\n              Circular operations\n            </span>',
   ],
-  ['<Link className="lo-brand" href="/" aria-label="WasteOps home">', '<Link className="lo-brand" href="/">'],
+  [
+    '<Link className="lo-brand" href="/" aria-label="WasteOps home">',
+    '<Link className="lo-brand" href="/">',
+  ],
+]);
+
+edit("app/landing.css", [
+  [
+    "@keyframes lo-rise {\n  from {\n    opacity: 0;\n    transform: translateY(10px);\n  }",
+    "@keyframes lo-rise {\n  from {\n    transform: translateY(10px);\n  }",
+  ],
 ]);
 
 edit("app/(console)/collection-points/page.tsx", [
