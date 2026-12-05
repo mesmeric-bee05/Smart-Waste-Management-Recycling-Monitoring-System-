@@ -1,11 +1,11 @@
-2026-12-05T19:09:37.451Z captured login-desktop.webp
-2026-12-05T19:09:40.452Z captured report-desktop.webp
-2026-12-05T19:09:43.319Z captured login-phone.webp
-2026-12-05T19:09:55.173Z sign-in finished at /dashboard (signed in: true)
-2026-12-05T19:09:55.173Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
-2026-12-05T19:09:58.868Z captured dashboard-desktop.webp
-2026-12-05T19:10:03.736Z captured collections-desktop.webp
-2026-12-05T19:10:12.346Z captured reports-desktop.webp
-2026-12-05T19:10:20.847Z captured settings-desktop.webp
-2026-12-05T19:10:24.983Z captured dashboard-phone.webp
-2026-12-05T19:10:24.983Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
+2026-12-05T22:10:11.408Z captured login-desktop.webp
+2026-12-05T22:10:14.611Z captured report-desktop.webp
+2026-12-05T22:10:17.466Z captured login-phone.webp
+2026-12-05T22:10:29.363Z sign-in finished at /dashboard (signed in: true)
+2026-12-05T22:10:29.363Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
+2026-12-05T22:10:33.575Z captured dashboard-desktop.webp
+2026-12-05T22:10:37.496Z captured collections-desktop.webp
+2026-12-05T22:10:40.904Z captured reports-desktop.webp
+2026-12-05T22:10:48.005Z captured settings-desktop.webp
+2026-12-05T22:10:51.157Z captured dashboard-phone.webp
+2026-12-05T22:10:51.157Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
