@@ -46,10 +46,10 @@ jobs:
 
       # Runs after npm ci because the repository's Prettier config loads the
       # Prisma plugin, which only exists once dependencies are installed.
-      - name: Put the screenshot section on the landing page
+      - name: Prepare the landing page and format the tooling
         run: |
           node scripts/wire-landing-screens.mjs
-          npx prettier --write app/page.tsx
+          npx prettier --write app/page.tsx app/product-screens.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs .github/workflows/capture-screenshots.yml
 
       - name: Capture the pages
         env:
@@ -57,11 +57,12 @@ jobs:
           WASTEOPS_PASSWORD: ${{ secrets.WASTEOPS_PASSWORD }}
         run: node scripts/capture-screenshots.mjs
 
-      - name: Commit the captures
+      - name: Commit the captures and the report
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/page.tsx public/screenshots
+          git add app/page.tsx app/product-screens.tsx scripts public/screenshots capture-report.txt
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
