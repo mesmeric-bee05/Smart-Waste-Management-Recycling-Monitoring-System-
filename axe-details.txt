@@ -1,0 +1,16 @@
+file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/node_modules/@axe-core/playwright/dist/index.mjs:219
+      throw new Error(
+            ^
+
+Error: Please use browser.newContext()
+ Please check out https://github.com/dequelabs/axe-core-npm/blob/develop/packages/playwright/error-handling.md
+    at AxeBuilder.analyze (file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/node_modules/@axe-core/playwright/dist/index.mjs:219:13)
+    at async file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/scripts/axe-details.mjs:13:17 {
+  [cause]: Error: Please use browser.newContext()
+      at _BrowserContext.newPage (/home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/node_modules/playwright-core/lib/coreBundle.js:63972:17)
+      at AxeBuilder.finishRun (file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/node_modules/@axe-core/playwright/dist/index.mjs:315:37)
+      at AxeBuilder.analyze (file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/node_modules/@axe-core/playwright/dist/index.mjs:217:25)
+      at async file:///home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/scripts/axe-details.mjs:13:17
+}
+
+Node.js v22.23.5
