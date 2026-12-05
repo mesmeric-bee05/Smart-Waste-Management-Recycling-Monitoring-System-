@@ -10,6 +10,7 @@ on:
       - "scripts/capture-screenshots.mjs"
       - "scripts/wire-landing-screens.mjs"
       - "scripts/wire-invite-panel.mjs"
+      - "scripts/fix-fact-note-contrast.mjs"
       - "app/product-screens.tsx"
       - "app/product-screens.css"
       - ".github/workflows/capture-screenshots.yml"
@@ -55,7 +56,8 @@ jobs:
         run: |
           node scripts/wire-landing-screens.mjs
           node scripts/wire-invite-panel.mjs
-          npx prettier --write app/page.tsx app/landing.css app/product-screens.tsx "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs scripts/wire-invite-panel.mjs .github/workflows/capture-screenshots.yml
+          node scripts/fix-fact-note-contrast.mjs
+          npx prettier --write app/page.tsx app/landing.css app/product-screens.tsx "app/(console)/settings/page.tsx" "app/(console)/console.css" src/components/forms.tsx scripts/capture-screenshots.mjs scripts/wire-landing-screens.mjs scripts/wire-invite-panel.mjs scripts/fix-fact-note-contrast.mjs .github/workflows/capture-screenshots.yml
 
       # tee keeps the whole run in capture-report.txt, and `exit 0` lets the
       # commit step always publish that report.
