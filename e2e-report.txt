@@ -5,103 +5,54 @@
 
 Running 16 tests using 1 worker
 
-[WebServer] (node:4053) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+[WebServer] (node:3643) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
 [WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
-  ✓   1 [chromium] › tests/e2e/roles.spec.ts:68:3 › admin: every console page is allowed or denied exactly as the role matrix says (21.5s)
-  ✓   2 [chromium] › tests/e2e/roles.spec.ts:68:3 › supervisor: every console page is allowed or denied exactly as the role matrix says (9.1s)
-  ✘   3 [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says (8.9s)
-  ✘   4 [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says (retry #1) (9.1s)
-  ✓   5 [chromium] › tests/e2e/roles.spec.ts:100:1 › every administrator console page passes the WCAG A/AA axe rules (15.4s)
-  ✓   6 [chromium] › tests/e2e/roles.spec.ts:122:1 › the mobile layout keeps every console page usable at 390 px (6.8s)
-  ✓   7 [chromium] › tests/e2e/roles.spec.ts:156:1 › report export is limited to administrators and supervisors (3.5s)
-  ✓   8 [chromium] › tests/e2e/roles.spec.ts:172:1 › collector sees only work assigned to them and cannot act on another role's pages (4.1s)
-  ✓   9 [chromium] › tests/e2e/roles.spec.ts:200:1 › supervisor can advance the simulated feed and administrator can read the audit trail (4.9s)
-  ✘  10 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (6.3s)
-  ✘  11 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (retry #1) (5.9s)
-  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:47:1 › staff sign-in is invitation-only and the password visibility control works (1.3s)
-  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:76:1 › server-rendered pages hydrate without locale/time-zone console errors (3.4s)
-  ✓  14 [chromium] › tests/e2e/smoke.spec.ts:104:1 › resident can submit a fictional public request and receives a safe reference (1.4s)
-  ✓  15 [chromium] › tests/e2e/smoke.spec.ts:114:1 › administrator can sign in, see simulation provenance, export CSV, and use an accessible dashboard (3.5s)
-  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (2.2s)
+  ✓   1 [chromium] › tests/e2e/roles.spec.ts:68:3 › admin: every console page is allowed or denied exactly as the role matrix says (15.0s)
+  ✓   2 [chromium] › tests/e2e/roles.spec.ts:68:3 › supervisor: every console page is allowed or denied exactly as the role matrix says (6.3s)
+  ✓   3 [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says (7.0s)
+  ✓   4 [chromium] › tests/e2e/roles.spec.ts:100:1 › every administrator console page passes the WCAG A/AA axe rules (10.4s)
+  ✓   5 [chromium] › tests/e2e/roles.spec.ts:122:1 › the mobile layout keeps every console page usable at 390 px (4.9s)
+  ✓   6 [chromium] › tests/e2e/roles.spec.ts:156:1 › report export is limited to administrators and supervisors (2.8s)
+  ✓   7 [chromium] › tests/e2e/roles.spec.ts:172:1 › collector sees only work assigned to them and cannot act on another role's pages (2.6s)
+  ✓   8 [chromium] › tests/e2e/roles.spec.ts:200:1 › supervisor can advance the simulated feed and administrator can read the audit trail (3.8s)
+  ✘   9 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (910ms)
+  ✘  10 [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data (retry #1) (664ms)
+  ✓  11 [chromium] › tests/e2e/smoke.spec.ts:47:1 › staff sign-in is invitation-only and the password visibility control works (960ms)
+  ✓  12 [chromium] › tests/e2e/smoke.spec.ts:76:1 › server-rendered pages hydrate without locale/time-zone console errors (2.4s)
+  ✓  13 [chromium] › tests/e2e/smoke.spec.ts:104:1 › resident can submit a fictional public request and receives a safe reference (692ms)
+  ✓  14 [chromium] › tests/e2e/smoke.spec.ts:114:1 › administrator can sign in, see simulation provenance, export CSV, and use an accessible dashboard (2.7s)
+  ✘  15 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (20.4s)
+  ✓  16 [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management (retry #1) (1.9s)
 [WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/kpi-orb.tsx:28:40)
 [WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/bin-visualization.tsx:21:48)
 [WebServer] [browser] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
-  ✓  17 [chromium] › tests/e2e/smoke.spec.ts:165:1 › administrator can enable optional telemetry 3D without motion under reduced-motion preference (4.7s)
-  ✓  18 [chromium] › tests/e2e/smoke.spec.ts:204:1 › public request page meets WCAG A/AA checks (1.0s)
+  ✓  17 [chromium] › tests/e2e/smoke.spec.ts:165:1 › administrator can enable optional telemetry 3D without motion under reduced-motion preference (3.9s)
+  ✓  18 [chromium] › tests/e2e/smoke.spec.ts:204:1 › public request page meets WCAG A/AA checks (739ms)
 
 
-  1) [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says 
-
-    Error: expect(page).toHaveURL(expected) failed
-
-    Expected pattern: /\/collection-points$/
-    Received string:  "http://127.0.0.1:3000/dashboard?notice=not-authorized"
-    Timeout: 5000ms
-
-    Call log:
-      - Expect "toHaveURL" with timeout 5000ms
-        13 × locator resolved to <html lang="en" data-scroll-behavior="smooth">…</html>
-           - unexpected value "http://127.0.0.1:3000/dashboard?notice=not-authorized"
-
-
-      76 |       expect(response?.status(), `${route.path} status`).toBe(200);
-      77 |       if (allowed) {
-    > 78 |         await expect(page).toHaveURL(new RegExp(`${route.path.replace("/", "\\/")}$`));
-         |                            ^
-      79 |         await expect(page.getByRole("heading", { name: route.title }).first()).toBeVisible();
-      80 |         expect(page.url(), `${route.path} stayed on the page`).not.toContain("not-authorized");
-      81 |       } else {
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/roles.spec.ts:78:28
-
-    Error Context: test-results/roles-collector-every-cons-5c34b-tly-as-the-role-matrix-says-chromium/error-context.md
-
-    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
-
-    Error: expect(page).toHaveURL(expected) failed
-
-    Expected pattern: /\/collection-points$/
-    Received string:  "http://127.0.0.1:3000/dashboard?notice=not-authorized"
-    Timeout: 5000ms
-
-    Call log:
-      - Expect "toHaveURL" with timeout 5000ms
-        13 × locator resolved to <html lang="en" data-scroll-behavior="smooth">…</html>
-           - unexpected value "http://127.0.0.1:3000/dashboard?notice=not-authorized"
-
-
-      76 |       expect(response?.status(), `${route.path} status`).toBe(200);
-      77 |       if (allowed) {
-    > 78 |         await expect(page).toHaveURL(new RegExp(`${route.path.replace("/", "\\/")}$`));
-         |                            ^
-      79 |         await expect(page.getByRole("heading", { name: route.title }).first()).toBeVisible();
-      80 |         expect(page.url(), `${route.path} stayed on the page`).not.toContain("not-authorized");
-      81 |       } else {
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/roles.spec.ts:78:28
-
-    Error Context: test-results/roles-collector-every-cons-5c34b-tly-as-the-role-matrix-says-chromium-retry1/error-context.md
-
-  2) [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data 
+  1) [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data 
 
     Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('heading', { name: 'Make every collection count.' })
+    Locator: getByText(/Fictional example values only/)
     Expected: visible
-    Timeout: 5000ms
-    Error: element(s) not found
+    Error: strict mode violation: getByText(/Fictional example values only/) resolved to 2 elements:
+        1) <p class="operations-card__note">Fictional example values only. No live sensors, v…</p> aka getByText('Fictional example values only. No live sensors, vehicle GPS, or dispatch are')
+        2) <span>Fictional example values only. Sample data is lab…</span> aka getByText('Fictional example values only. Sample data is labelled SIMULATED or SAMPLE.')
 
     Call log:
-      - Expect "toBeVisible" getByRole('heading', { name: 'Make every collection count.' }) with timeout 5000ms
-      - waiting for getByRole('heading', { name: 'Make every collection count.' })
+      - Expect "toBeVisible" getByText(/Fictional example values only/) with timeout 5000ms
+      - waiting for getByText(/Fictional example values only/)
 
 
-      18 |   await page.goto("/");
-      19 |   await expect(page).toHaveURL(/\/$/);
-    > 20 |   await expect(page.getByRole("heading", { name: "Make every collection count." })).toBeVisible();
-         |                                                                                     ^
+      20 |   await expect(page.getByRole("heading", { name: "Make every collection count." })).toBeVisible();
       21 |   await expect(page.getByText("SIMULATED", { exact: true }).first()).toBeVisible();
-      22 |   await expect(page.getByText(/Fictional example values only/)).toBeVisible();
+    > 22 |   await expect(page.getByText(/Fictional example values only/)).toBeVisible();
+         |                                                                 ^
       23 |   await expect(page.getByRole("link", { name: /Staff sign in/i }).first()).toHaveAttribute("href", "/login");
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:20:85
+      24 |   await expect(page.getByRole("link", { name: "Submit a collection request" })).toHaveAttribute(
+      25 |     "href",
+        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:22:65
 
     Error Context: test-results/smoke-public-landing-route-71592-abels-its-illustrative-data-chromium/error-context.md
 
@@ -109,28 +60,56 @@ Running 16 tests using 1 worker
 
     Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('heading', { name: 'Make every collection count.' })
+    Locator: getByText(/Fictional example values only/)
     Expected: visible
-    Timeout: 5000ms
-    Error: element(s) not found
+    Error: strict mode violation: getByText(/Fictional example values only/) resolved to 2 elements:
+        1) <p class="operations-card__note">Fictional example values only. No live sensors, v…</p> aka getByText('Fictional example values only. No live sensors, vehicle GPS, or dispatch are')
+        2) <span>Fictional example values only. Sample data is lab…</span> aka getByText('Fictional example values only. Sample data is labelled SIMULATED or SAMPLE.')
 
     Call log:
-      - Expect "toBeVisible" getByRole('heading', { name: 'Make every collection count.' }) with timeout 5000ms
-      - waiting for getByRole('heading', { name: 'Make every collection count.' })
+      - Expect "toBeVisible" getByText(/Fictional example values only/) with timeout 5000ms
+      - waiting for getByText(/Fictional example values only/)
 
 
-      18 |   await page.goto("/");
-      19 |   await expect(page).toHaveURL(/\/$/);
-    > 20 |   await expect(page.getByRole("heading", { name: "Make every collection count." })).toBeVisible();
-         |                                                                                     ^
+      20 |   await expect(page.getByRole("heading", { name: "Make every collection count." })).toBeVisible();
       21 |   await expect(page.getByText("SIMULATED", { exact: true }).first()).toBeVisible();
-      22 |   await expect(page.getByText(/Fictional example values only/)).toBeVisible();
+    > 22 |   await expect(page.getByText(/Fictional example values only/)).toBeVisible();
+         |                                                                 ^
       23 |   await expect(page.getByRole("link", { name: /Staff sign in/i }).first()).toHaveAttribute("href", "/login");
-        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:20:85
+      24 |   await expect(page.getByRole("link", { name: "Submit a collection request" })).toHaveAttribute(
+      25 |     "href",
+        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:22:65
 
     Error Context: test-results/smoke-public-landing-route-71592-abels-its-illustrative-data-chromium-retry1/error-context.md
 
-  2 failed
-    [chromium] › tests/e2e/roles.spec.ts:68:3 › collector: every console page is allowed or denied exactly as the role matrix says 
+  2) [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/dashboard(?:\?.*)?$/
+    Received string:  "http://127.0.0.1:3000/login"
+    Timeout: 20000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 20000ms
+        44 × locator resolved to <html lang="en" data-scroll-behavior="smooth">…</html>
+           - unexpected value "http://127.0.0.1:3000/login"
+
+
+      10 |   await page.getByRole("textbox", { name: "Password" }).fill(password);
+      11 |   await page.getByRole("button", { name: "Sign in securely" }).click();
+    > 12 |   await expect(page).toHaveURL(/\/dashboard(?:\?.*)?$/, { timeout: 20_000 });
+         |                      ^
+      13 | }
+      14 |
+      15 | test("public landing routes staff and resident actions and labels its illustrative data", async ({
+        at signIn (/home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:12:22)
+        at /home/runner/work/Smart-Waste-Management-Recycling-Monitoring-System-/Smart-Waste-Management-Recycling-Monitoring-System-/tests/e2e/smoke.spec.ts:160:3
+
+    Error Context: test-results/smoke-collector-cannot-ent-5c5e7-tor-only-account-management-chromium/error-context.md
+
+  1 failed
     [chromium] › tests/e2e/smoke.spec.ts:15:1 › public landing routes staff and resident actions and labels its illustrative data 
-  14 passed (2.0m)
+  1 flaky
+    [chromium] › tests/e2e/smoke.spec.ts:159:1 › collector cannot enter administrator-only account management 
+  14 passed (1.5m)
