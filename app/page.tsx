@@ -195,7 +195,7 @@ export default function HomePage() {
 
       <header className="lo-header">
         <div className="lo-container lo-header__inner">
-          <Link className="lo-brand" href="/" aria-label="WasteOps home">
+          <Link className="lo-brand" href="/">
             <span className="lo-brand__mark" aria-hidden="true">
               <Recycle size={19} />
             </span>

@@ -37,10 +37,7 @@ edit("app/page.tsx", [
     '<span className="lo-brand__descriptor">Circular operations</span>',
     '<span className="lo-brand__descriptor" aria-hidden="true">\n              Circular operations\n            </span>',
   ],
-  [
-    '<Link className="lo-brand" href="/" aria-label="WasteOps home">',
-    '<Link className="lo-brand" href="/">',
-  ],
+  ['<Link className="lo-brand" href="/" aria-label="WasteOps home">', '<Link className="lo-brand" href="/">'],
 ]);
 
 edit("app/(console)/collection-points/page.tsx", [
