@@ -1469,11 +1469,12 @@
 }
 
 /* contrast: small muted labels */
+.lo-fact__note,
 .lo-capability__tag,
 .lo-chain__subject,
-.lo-steps__note,
-.lo-scenarios__note,
-.lo-roles__note,
+.lo-steps + .lo-steps__note,
+.lo-scenarios + .lo-scenarios__note,
+.lo-roles + .lo-roles__note,
 .lo-report__foot > p,
 .lo-ledger__note,
 .lo-ledger__rows time,
