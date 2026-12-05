@@ -567,7 +567,7 @@ export default function HomePage() {
         </div>
         <div className="lo-container lo-footer__legal">
           <span>Software-only release · no live sensors, GPS or dispatch connected.</span>
-          <span>Fictional example values only. Sample data is labelled SIMULATED or SAMPLE.</span>
+          <span>Fictional sample data is labelled SIMULATED or SAMPLE.</span>
         </div>
       </footer>
     </div>
