@@ -1,9 +1,10 @@
 /*
  * The E2E accessibility check runs axe on the landing page, and its small
  * muted labels (9–11px at #6b8079 and lighter) fall below the 4.5:1 contrast
- * ratio. One appended block moves them all to a readable ink. Some of the rules
- * are written as `.lo-steps + .lo-steps__note`, so the override repeats that
- * shape to win on specificity. Idempotent: the block is rewritten in place.
+ * ratio. One appended block moves them all to a readable ink, and the route
+ * label inside the screenshot chrome is patched where it is declared.
+ * Idempotent: the block is rewritten in place and the patch is a no-op once
+ * applied.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -31,4 +32,15 @@ let source = readFileSync(file, "utf8");
 const existing = source.lastIndexOf(marker);
 source = existing === -1 ? source.trimEnd() + "\n\n" + block : source.slice(0, existing) + block;
 writeFileSync(file, source);
-console.log("Applied the contrast override for the small muted labels.");
+
+// product-screens.css loads after landing.css, so the chrome label is fixed here.
+const screensFile = "app/product-screens.css";
+const screens = readFileSync(screensFile, "utf8");
+const patched = screens.replace(
+  /(\.wos-screen__chrome em \{[^}]*?color:\s*)var\(--lo-ink-muted\)/,
+  "$1#465f59",
+);
+if (patched !== screens) {
+  writeFileSync(screensFile, patched);
+}
+console.log("Applied the contrast overrides for the small muted labels.");
