@@ -1,0 +1,43 @@
+/* Phone-only landing refinements. These selectors only exist on the public landing page. */
+@media (max-width: 640px) {
+  .lo-hero {
+    padding: 38px 0 40px;
+  }
+  .lo-section {
+    padding: 40px 0;
+  }
+  .lo-section--cta {
+    padding: 4px 0 40px;
+  }
+  .lo-section__head {
+    margin-bottom: 22px;
+  }
+  .lo-section h2 {
+    font-size: 26px;
+  }
+  .lo-facts__grid {
+    margin: 0 16px;
+  }
+  .lo-fact {
+    padding: 14px 14px 14px 0;
+  }
+  .lo-capabilities {
+    gap: 12px;
+  }
+  .lo-capability {
+    padding: 18px;
+  }
+  .lo-steps {
+    gap: 12px;
+  }
+  .lo-step {
+    padding: 18px;
+  }
+  .lo-chain__link {
+    padding-bottom: 10px;
+  }
+  .lo-cta {
+    padding: 20px 18px;
+    gap: 18px;
+  }
+}

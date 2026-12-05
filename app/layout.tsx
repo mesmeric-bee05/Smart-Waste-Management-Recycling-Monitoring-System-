@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+import "./landing-phone.css";
 
 export const metadata: Metadata = {
   title: { default: "WasteOps | Collection & Diversion Operations", template: "%s · WasteOps" },
