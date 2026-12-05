@@ -14,12 +14,12 @@ export default async function CollectionPointsPage({
   searchParams: Promise<RawSearchParams>;
 }) {
   const params = await searchParams;
-  const actor = await requirePageActor();
+  await requirePageActor(["ADMIN", "SUPERVISOR"]);
   const [points, pointsPage] = await Promise.all([
     getCollectionPoints(),
     getCollectionPointsPage(parsePageParams(params)),
   ]);
-  const editable = actor.role !== "COLLECTOR";
+  const editable = true;
   return (
     <>
       <PageHeading
