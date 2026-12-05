@@ -17,3 +17,8 @@
 .kpi-top {
   flex-wrap: wrap;
 }
+
+/* An empty chart panel shows its message, not a blank chart canvas. */
+.panel-body:has(.empty-state) .chart-wrap {
+  display: none;
+}

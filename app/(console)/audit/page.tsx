@@ -74,9 +74,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         <Pagination basePath="/audit" result={auditPage} searchParams={params} label="events" />
         <div className="panel-body">
           <p className="field-help">
-            Audit records are protected by application policy, but this release does not provide a
-            database-enforced immutable ledger. Production operators must restrict direct database privileges
-            and configure tested backups/retention.
+            Audit rows are append-only for application roles: a PostgreSQL trigger rejects row updates and
+            deletes. A database owner can still alter schema or disable triggers, so production operators must
+            also restrict direct database privileges and configure external archival and tested backups.
           </p>
         </div>
       </section>
