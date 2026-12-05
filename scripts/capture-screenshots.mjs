@@ -51,16 +51,17 @@ try {
   try {
     if (email && password) {
       await page.setViewportSize(desktop);
-      await page.goto(`${baseUrl}/login`, { waitUntil: "domcontentloaded", timeout: 45000 });
+      // networkidle plus a pause lets the sign-in form hydrate before it is used.
+      await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle", timeout: 60000 });
+      await page.waitForTimeout(1500);
       await page.fill('input[name="email"]', email);
       await page.fill('input[name="password"]', password);
       await page.click('button[type="submit"]');
       await page.waitForTimeout(8000);
       signedIn = new URL(page.url()).pathname.startsWith("/dashboard");
+      const flash = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, " ").slice(0, 240);
       record(`sign-in finished at ${new URL(page.url()).pathname} (signed in: ${signedIn})`);
-      record(
-        `form still shows email field: ${await page.evaluate(() => Boolean(document.querySelector('input[name="email"]')))}`,
-      );
+      record(`page says: ${flash}`);
     } else {
       record("no WASTEOPS_EMAIL/WASTEOPS_PASSWORD secrets; public pages only");
     }
