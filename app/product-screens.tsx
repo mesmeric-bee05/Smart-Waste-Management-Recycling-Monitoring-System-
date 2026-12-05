@@ -3,6 +3,7 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import "./product-screens.css";
 
 /*
  * Real captures of the running deployment, written by
@@ -67,124 +68,6 @@ const phoneScreens = [
   },
 ];
 
-const styles = `
-.wos-screens__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wos-screen {
-  display: grid;
-  gap: 11px;
-  margin: 0;
-}
-.wos-screen__frame {
-  overflow: hidden;
-  border: 1px solid var(--lo-line-strong);
-  border-radius: 14px;
-  background: var(--lo-surface);
-  box-shadow: 0 20px 44px -30px rgba(16, 43, 40, 0.5);
-}
-.wos-screens__grid .wos-screen__frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 8 / 5;
-  object-fit: cover;
-  object-position: top center;
-}
-.wos-screen__chrome {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--lo-line);
-  background: #f7fbf9;
-}
-.wos-screen__chrome i {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #cfe0d9;
-}
-.wos-screen__chrome em {
-  min-width: 0;
-  margin-left: 6px;
-  overflow: hidden;
-  color: var(--lo-ink-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 10px;
-  font-style: normal;
-  letter-spacing: 0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wos-screen figcaption {
-  margin: 0;
-  color: var(--lo-ink-soft);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.wos-screen figcaption strong {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--lo-ink);
-  font-size: 12.5px;
-  letter-spacing: 0.01em;
-}
-.wos-screens__phones {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  align-items: start;
-  gap: 26px;
-  margin-top: 26px;
-}
-.wos-screen--phone .wos-screen__frame {
-  padding: 7px;
-  border-radius: 26px;
-  border-color: #0f322e;
-  background: var(--lo-rail);
-}
-.wos-screen--phone .wos-screen__frame img {
-  width: 100%;
-  height: auto;
-  border-radius: 20px;
-}
-.wos-screen--phone figcaption strong {
-  font-size: 12px;
-}
-.wos-screens__note .lo-eyebrow {
-  margin-bottom: 9px;
-}
-.wos-screens__note p:not(.lo-eyebrow) {
-  max-width: 52ch;
-  color: var(--lo-ink-soft);
-  font-size: 13px;
-  line-height: 1.65;
-}
-.wos-screens__note .lo-button {
-  margin-top: 14px;
-}
-@media (max-width: 1024px) {
-  .wos-screens__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 720px) {
-  .wos-screens__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wos-screens__phones {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-`;
-
 export function ProductScreens() {
   let files: string[] = [];
   try {
@@ -201,7 +84,6 @@ export function ProductScreens() {
 
   return (
     <section className="lo-section lo-section--tinted" id="screens" aria-labelledby="lo-screens-title">
-      <style>{styles}</style>
       <div className="lo-container">
         <div className="lo-section__head lo-section__head--split">
           <div>
@@ -230,7 +112,7 @@ export function ProductScreens() {
                     alt={screen.alt}
                     width={960}
                     height={600}
-                    sizes="(max-width: 1020px) 100vw, 360px"
+                    sizes="(max-width: 1020px) 100vw, 440px"
                   />
                 </div>
                 <figcaption>
