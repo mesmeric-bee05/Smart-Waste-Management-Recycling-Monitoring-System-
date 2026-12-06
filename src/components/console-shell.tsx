@@ -37,7 +37,7 @@ export async function ConsoleShell({
             <span className="top-status">
               <span className="status-dot" aria-hidden="true" /> DEMO DATA
             </span>
-            <div className="user-chip" aria-label={`${actor.fullName}, ${actor.role.toLowerCase()}`}>
+            <div className="user-chip">
               <span className="avatar" aria-hidden="true">
                 {initials}
               </span>

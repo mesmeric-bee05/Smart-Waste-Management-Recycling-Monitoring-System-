@@ -48,9 +48,13 @@ services:
         sync: false
       - key: CSP_FRAME_ANCESTORS
         value: "'none'"
-      # Invitation email over SMTP. Any provider works (Supabase SMTP, Resend,
-      # SendGrid, Postmark, Gmail). Leave SMTP_HOST empty to skip email: the
-      # invitation is still created and its link is shown once in the console.
+      # Invitation email. Free Render instances cannot reach SMTP ports
+      # (25, 465, 587 are blocked), so an HTTPS email API is the supported path:
+      # set BREVO_API_KEY and MAIL_FROM. The SMTP_* values below remain for paid
+      # instances. Leave everything empty to skip email: the invitation is still
+      # created and its link is shown once in the console.
+      - key: BREVO_API_KEY
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

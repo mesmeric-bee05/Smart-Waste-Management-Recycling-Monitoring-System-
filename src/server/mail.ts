@@ -26,13 +26,77 @@ function fromAddress() {
   return process.env.MAIL_FROM?.trim() ?? "";
 }
 
+function brevoKey() {
+  return process.env.BREVO_API_KEY?.trim() ?? "";
+}
+
+/** Splits `WasteOps <ops@example.com>` into the two parts an email API wants. */
+function senderIdentity() {
+  const raw = fromAddress();
+  const match = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (!match) return { name: "WasteOps", email: raw };
+  const [, name = "", email = ""] = match;
+  return { name: name.replace(/^"|"$/g, "") || "WasteOps", email: email.trim() };
+}
+
 /** True when the deployment has enough SMTP configuration to attempt delivery. */
 export function isMailConfigured() {
+  // An HTTPS email API works on hosts that block outbound SMTP (Render blocks
+  // ports 25, 465 and 587 on free instances), so prefer it when a key is set.
+  if (!fromAddress()) return false;
+  if (brevoKey()) return true;
   // A username without a password cannot authenticate, so treat that half-filled
   // configuration as "not configured" and fall back to the copyable link instead
   // of attempting (and failing) a delivery on every invitation.
   const hasCredentials = Boolean(process.env.SMTP_USER?.trim()) === Boolean(process.env.SMTP_PASSWORD);
-  return Boolean(smtpHost() && fromAddress() && hasCredentials);
+  return Boolean(smtpHost() && hasCredentials);
+}
+
+/** Posts one message to Brevo's HTTPS API; port 443 is never blocked. */
+async function sendViaBrevo(input: { to: string; subject: string; text: string; html: string }) {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": brevoKey(),
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({
+      sender: senderIdentity(),
+      to: [{ email: input.to }],
+      subject: input.subject,
+      textContent: input.text,
+      htmlContent: input.html,
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (response.ok) return;
+  const detail = await response.text().catch(() => "");
+  throw new Error(`Brevo responded ${response.status}: ${detail.slice(0, 240)}`);
+}
+
+/**
+ * Turns a transport failure into something the administrator can act on. It
+ * never contains credentials or the invitation token.
+ */
+function describeDeliveryFailure(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  const code = (error as { code?: string } | null)?.code ?? "";
+  const responseCode = (error as { responseCode?: number } | null)?.responseCode;
+  if (/Brevo responded 40[13]/.test(message))
+    return "The invitation email could not be sent: Brevo rejected the API key. Set BREVO_API_KEY in Render to a current key.";
+  if (/Brevo responded 400/.test(message))
+    return "The invitation email could not be sent: Brevo rejected the sender. Add and verify the MAIL_FROM address under Senders in Brevo.";
+  if (
+    ["ETIMEDOUT", "ESOCKET", "ECONNECTION", "ECONNREFUSED", "ENOTFOUND"].includes(code) ||
+    /timeout|ECONN|ETIMEDOUT|ENOTFOUND/i.test(message)
+  )
+    return "The invitation email could not be sent: this server cannot reach an SMTP port (Render blocks 25, 465 and 587 on free instances). Add BREVO_API_KEY, or move the service to a paid instance.";
+  if (responseCode === 535 || /535|invalid login|username and password not accepted/i.test(message))
+    return "The invitation email could not be sent: the mail server rejected the sign-in. SMTP_USER must be the full Gmail address and SMTP_PASSWORD a 16-character Google app password.";
+  if (responseCode === 550 || responseCode === 553)
+    return "The invitation email could not be sent: the provider rejected the sender address. MAIL_FROM must be verified with the provider.";
+  return "The invitation email could not be sent (the mail server rejected it).";
 }
 
 function getTransporter(): Transporter {
@@ -103,21 +167,22 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
 </div>`;
 
   try {
-    await getTransporter().sendMail({
-      from: fromAddress(),
-      to: input.to,
-      subject,
-      text,
-      html,
-    });
+    if (brevoKey()) {
+      await sendViaBrevo({ to: input.to, subject, text, html });
+    } else {
+      await getTransporter().sendMail({
+        from: fromAddress(),
+        to: input.to,
+        subject,
+        text,
+        html,
+      });
+    }
     return { sent: true };
   } catch (error) {
-    // Log the failure without the SMTP credentials or the invitation token.
-    const reason = error instanceof Error ? error.message : "unknown SMTP error";
-    console.error(`[mail] invitation delivery failed for ${input.to}: ${reason}`);
-    return {
-      sent: false,
-      reason: "The invitation email could not be sent (the mail server rejected it).",
-    };
+    // Log the failure without the credentials or the invitation token.
+    const detail = error instanceof Error ? error.message : "unknown mail error";
+    console.error(`[mail] invitation delivery failed for ${input.to}: ${detail}`);
+    return { sent: false, reason: describeDeliveryFailure(error) };
   }
 }
