@@ -596,17 +596,20 @@ export function InvitationForm({ mailConfigured }: { mailConfigured: boolean }) 
             </summary>
             <ol>
               <li>
-                In your Google Account open <strong>Security → 2-Step Verification → App passwords</strong>{" "}
-                and create a 16-character app password for “Mail”.
+                Create a free <strong>Brevo</strong> account at <code>brevo.com</code> (300 messages a day)
+                and verify a sender address under <strong>Senders</strong>.
+              </li>
+              <li>
+                In Brevo open <strong>SMTP &amp; API → API keys</strong> and create a key. Brevo shows it only
+                once, so copy it straight away.
               </li>
               <li>
                 In Render open the <strong>wasteops</strong> service, then <strong>Environment</strong>.
               </li>
               <li>
-                Add <code>SMTP_PASSWORD</code> with that app password, and check <code>SMTP_HOST</code> is{" "}
-                <code>smtp.gmail.com</code>, <code>SMTP_PORT</code> is <code>587</code>,{" "}
-                <code>SMTP_SECURE</code> is <code>false</code>, and <code>SMTP_USER</code> and{" "}
-                <code>MAIL_FROM</code> are filled in.
+                Add <code>BREVO_API_KEY</code> with that key, and set <code>MAIL_FROM</code> to the verified
+                sender, for example <code>WasteOps &lt;you@example.com&gt;</code>. Mail travels over HTTPS on
+                port 443, so no SMTP host, port or password is needed.
               </li>
               <li>
                 Save the change and let Render redeploy (about two minutes). This panel then reports that
@@ -614,8 +617,9 @@ export function InvitationForm({ mailConfigured }: { mailConfigured: boolean }) 
               </li>
             </ol>
             <p className="field-help">
-              Until then invitations still work: the single-use link appears above once and you can copy it.
-              Passwords are never emailed.
+              Free Render instances cannot reach SMTP ports 25, 465 or 587, which is why the HTTPS API is
+              used. Until a key is added, invitations still work: the single-use link appears above once and
+              you can copy it. Passwords are never emailed.
             </p>
           </details>
         )}
