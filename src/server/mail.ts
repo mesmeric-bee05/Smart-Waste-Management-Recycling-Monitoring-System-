@@ -39,17 +39,28 @@ function senderIdentity() {
   return { name: name.replace(/^"|"$/g, "") || "WasteOps", email: email.trim() };
 }
 
-/** True when the deployment has enough SMTP configuration to attempt delivery. */
-export function isMailConfigured() {
+/**
+ * Which channel an invitation would actually use. The interface reports this
+ * instead of a bare "configured" flag so it never promises an email when only
+ * SMTP is set up, which a free Render instance cannot reach.
+ */
+export type MailTransport = "brevo" | "smtp" | "none";
+
+export function mailTransport(): MailTransport {
   // An HTTPS email API works on hosts that block outbound SMTP (Render blocks
   // ports 25, 465 and 587 on free instances), so prefer it when a key is set.
-  if (!fromAddress()) return false;
-  if (brevoKey()) return true;
+  if (!fromAddress()) return "none";
+  if (brevoKey()) return "brevo";
   // A username without a password cannot authenticate, so treat that half-filled
   // configuration as "not configured" and fall back to the copyable link instead
   // of attempting (and failing) a delivery on every invitation.
   const hasCredentials = Boolean(process.env.SMTP_USER?.trim()) === Boolean(process.env.SMTP_PASSWORD);
-  return Boolean(smtpHost() && hasCredentials);
+  return smtpHost() && hasCredentials ? "smtp" : "none";
+}
+
+/** True when the deployment has enough configuration to attempt delivery. */
+export function isMailConfigured() {
+  return mailTransport() !== "none";
 }
 
 /** Posts one message to Brevo's HTTPS API; port 443 is never blocked. */
