@@ -37,7 +37,7 @@ Production values must be supplied through the protected secret manager; never c
 
 A database URL must be a direct URI such as `postgresql://<role>:<percent-encoded-password>@<host>:5432/<database>?sslmode=require&schema=public` (or a provider-supported `postgres://` form). Enter the raw URI value only—do not include `POSTGRES_DATABASE_URL=`, `POSTGRES_MIGRATION_DATABASE_URL=`, quotes, shell commands, or whitespace. Percent-encode reserved characters in the username/password. Do not send credentials in chat. The runtime and migration URIs must use different Production roles but target the same database/schema.
 
-Do not run `npm run db:seed` in Production. The initial administrator can be provisioned only through the guarded, production-only one-time bootstrap endpoint after deployment: send the minimum required identity fields in a bounded JSON body, authenticate with the protected bearer token, verify the generic `201 {"status":"created"}` result, and immediately remove the token from the secret manager and all instances. The endpoint is disabled without the token, uses a PostgreSQL advisory transaction lock, stores an Argon2id password hash, and records an audit event. Do not send the token or password through chat, query strings, logs, or an unprotected shell history. Invitation email is optional and configured with the `SMTP_*` and `MAIL_FROM` values in the section above; without them invitations are created but must be delivered manually. There is still no account-verification or password-reset channel. Public self-registration is intentionally disabled.
+Do not run `npm run db:seed` in Production. The initial administrator can be provisioned only through the guarded, production-only one-time bootstrap endpoint after deployment: send the minimum required identity fields in a bounded JSON body, authenticate with the protected bearer token, verify the generic `201 {"status":"created"}` result, and immediately remove the token from the secret manager and all instances. The endpoint is disabled without the token, uses a PostgreSQL advisory transaction lock, stores an Argon2id password hash, and records an audit event. Do not send the token or password through chat, query strings, logs, or an unprotected shell history. Invitation email is optional and configured with `BREVO_API_KEY` and `MAIL_FROM` (or the `SMTP_*` values on a host that allows outbound SMTP) in the section above; without them invitations are created but must be delivered manually. There is still no account-verification or password-reset channel. Public self-registration is intentionally disabled.
 
 ## Render + Supabase (recommended setup)
 
@@ -49,10 +49,10 @@ Supabase exposes the same database through two connection shapes. The startup ga
 2. In Supabase open **Project → Connect** and copy the **Session pooler** URI. It looks like `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`. Append `?schema=public` if the URI has no query string. This is `POSTGRES_MIGRATION_DATABASE_URL` — the owner connection, used only for the one-time migration and for creating the runtime role.
 3. Choose a `POSTGRES_APP_PASSWORD` now (at least 12 characters, ideally 32+ random) and build `POSTGRES_DATABASE_URL` from the same URI by replacing the username with `wasteops_app.<ref>` and the password with that value, percent-encoded. Host, port, database and `schema` must stay byte-identical to step 2; the gate rejects a mismatch, and also rejects two URLs that name the same role.
 4. Push the repository to GitHub, then in Render choose **New → Blueprint** → select the repository → **Apply**.
-5. When Render asks for the `sync: false` values, paste `POSTGRES_APP_PASSWORD`, `POSTGRES_MIGRATION_DATABASE_URL` and `POSTGRES_DATABASE_URL` from steps 2–3. Leave `AUTH_URL` empty for now (it must be the final public origin) and leave the SMTP values empty to deploy without email first.
+5. When Render asks for the `sync: false` values, paste `POSTGRES_APP_PASSWORD`, `POSTGRES_MIGRATION_DATABASE_URL` and `POSTGRES_DATABASE_URL` from steps 2–3. Leave `AUTH_URL` empty for now (it must be the final public origin) and leave the email values empty to deploy without email first.
 6. After the first deploy, copy the service URL (`https://<service>.onrender.com`), set `AUTH_URL` to it, and redeploy. Auth.js requires this in production and refuses to guess its origin from the request host.
 7. Provision the first administrator through the guarded `POST /api/admin/bootstrap` endpoint, then remove `WASTEOPS_FIRST_ADMIN_BOOTSTRAP_TOKEN`.
-8. Optional: add the SMTP values from the next section to turn on invitation email.
+8. Optional: add `BREVO_API_KEY` and `MAIL_FROM` from the next section to turn on invitation email. A free instance must use the HTTPS API because it cannot reach SMTP ports.
 
 On boot `scripts/start-container.sh` applies the approved migration bundle as the Supabase owner role, then creates or rotates `wasteops_app` with DML rights only, and finally starts the standalone server on `$PORT`. Row-level security is enforced because the runtime role is neither the table owner nor a superuser.
 
@@ -60,21 +60,30 @@ Two Supabase specifics matter here: the runtime role is created inside the proje
 
 The Blueprint has not been executed against a live Render or Supabase account from this environment, so treat steps 5–8 as untested until the first deploy completes.
 
-## Invitation email (SMTP)
+## Invitation email
 
-Staff accounts are invitation-only. When SMTP is configured, creating an invitation emails a single-use link to the invitee; the same link is still shown once in the console as a backup. Without SMTP the invitation is created and only the copyable link is produced — nothing is silently dropped, because the console states that email is not configured.
+Staff accounts are invitation-only. When email is configured, creating an invitation emails a single-use link to the invitee; the same link is still shown once in the console as a backup. Without email the invitation is created and only the copyable link is produced — nothing is silently dropped, because the console states that email is not configured.
 
-| Variable                      | Notes                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------ |
-| `SMTP_HOST`                   | Provider host. Empty disables email.                                                       |
-| `SMTP_PORT`                   | `587` with STARTTLS (default) or `465` for implicit TLS.                                   |
-| `SMTP_SECURE`                 | `true` only for port 465.                                                                  |
-| `SMTP_USER` / `SMTP_PASSWORD` | Credentials from the provider.                                                             |
-| `MAIL_FROM`                   | Verified sender, e.g. `WasteOps <invites@yourdomain>`; required for email to be attempted. |
+**Free Render instances cannot send SMTP.** They refuse outbound connections on ports 25, 465 and 587 (port 25 on every plan), so a mailbox login — Gmail included — can never deliver from a free service, however correct the password is. Use an HTTPS email API instead: it needs one API key and travels over port 443.
 
-Any provider that speaks SMTP works. For Resend use `smtp.resend.com`, port `587`, user `resend`, password = the API key. For SendGrid use `smtp.sendgrid.net`, port `587`, user `apikey`. Check the settings before deploying with `npm run mail:check` (login only) or `npm run mail:check you@example.com` (also sends a test message).
+| Variable        | Notes                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BREVO_API_KEY` | API key from Brevo → **SMTP & API → API keys**. When set, the app posts to `https://api.brevo.com/v3/smtp/email` and ignores the SMTP values.          |
+| `MAIL_FROM`     | Required. A sender verified with the provider, e.g. `WasteOps <you@example.com>`; `Name <address>` is split into the name and address the API expects. |
 
-Gmail and Google Workspace no longer accept the account password for SMTP: authentication fails with `535-5.7.8 Username and Password not accepted`. Use `smtp.gmail.com`, port `587`, the full Gmail address as `SMTP_USER`, and a 16-character app password generated at Google Account → Security → 2-Step Verification → App passwords (2-Step Verification must be on). Revoke that app password to disable sending. Delivery failures never block the invitation: the error is logged without credentials or the token, and the console tells the administrator the mail could not be sent.
+Brevo's free plan allows 300 messages a day and needs no custom domain: one verified sender address is enough, and the sender must be that exact address or the API answers `400`. Check the settings before deploying with `npm run mail:check` (validates the key and reports the account) or `npm run mail:check you@example.com` (also sends a test message). Credentials are never printed.
+
+Only the Brevo endpoint is implemented. Another provider with a JSON send API needs a small change to `sendViaBrevo` in `src/server/mail.ts`.
+
+### SMTP fallback (paid instances)
+
+On a paid instance, or any host that permits outbound SMTP, the `SMTP_*` values are used whenever `BREVO_API_KEY` is empty. `SMTP_HOST` empty disables email; port `587` uses STARTTLS and port `465` requires `SMTP_SECURE=true`.
+
+Any provider that speaks SMTP works. For Resend use `smtp.resend.com`, port `587`, user `resend`, password = the API key. For SendGrid use `smtp.sendgrid.net`, port `587`, user `apikey`.
+
+Gmail and Google Workspace no longer accept the account password for SMTP: authentication fails with `535-5.7.8 Username and Password not accepted`. Use `smtp.gmail.com`, port `587`, the full Gmail address as `SMTP_USER`, and a 16-character app password generated at Google Account → Security → 2-Step Verification → App passwords (2-Step Verification must be on). Revoke that app password to disable sending.
+
+Delivery failures never block the invitation: the error is logged without credentials or the token, and the console names the cause — rejected key, unverified sender, blocked port, rejected sign-in — so the administrator knows what to change.
 
 ## Remaining Production security and operations gates
 
