@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".ci/fix.patch"
+      - ".github/workflows/fix-invite-label.yml"
 
 permissions:
   contents: write
@@ -13,14 +14,13 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Check for a staged patch
         id: check
         run: |
           if [ -f .ci/fix.patch ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
-        if: steps.check.outputs.run == 'yes'
-        with:
-          fetch-depth: 0
       - name: Restore the files the patch was written against
         if: steps.check.outputs.run == 'yes'
         run: git checkout 7e264de -- "src/components/forms.tsx" "app/(console)/settings/page.tsx"
