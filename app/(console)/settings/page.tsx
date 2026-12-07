@@ -6,7 +6,7 @@ import { parsePageParams, type RawSearchParams } from "@/domain/pagination";
 import { InvitationForm, UserAccountControls } from "@/components/forms";
 import { PageHeading } from "@/components/page-heading";
 import { Pagination } from "@/components/pagination";
-import { isMailConfigured } from "@/server/mail";
+import { mailTransport } from "@/server/mail";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   const params = await searchParams;
@@ -26,7 +26,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </span>
         }
       />
-      <InvitationForm mailConfigured={isMailConfigured()} />
+      <InvitationForm mailTransport={mailTransport()} />
       <section className="panel" style={{ marginTop: 14 }}>
         <div className="panel-head">
           <div>
