@@ -6,7 +6,7 @@ WasteOps is a software-only operational dashboard prototype for municipal waste 
 
 The current build supports Admin, Supervisor and Collector roles; single-use invitation sign-up with self-service password changes and administrator role/suspension controls; collection-point registration and deactivation; guarded collection scheduling/status changes and per-category kilograms; dashboard/recycling summaries and filters; a limited public request intake; an append-only audit stream; filtered CSV/PDF reports; Leaflet/OpenStreetMap maps; a human-reviewed straight-line route-order preview; and optional, off-by-default 3D views (shader-driven bin fill and a circular-operations orb) with text/2D alternatives.
 
-All seeded sites, users, weights, readings and vehicle pings are fictional. Telemetry and demo vehicle coordinates are marked `SIMULATED`. No physical devices, live GPS, MQTT, RFID, dispatch, road-network route optimization, email/SMS, carbon measurement, compliance filing, native mobile app or offline operation is connected. Carbon-equivalent values are provisional calculations using the illustrative `2.5 kg CO₂e/kg` factor for plastic, paper, glass and metal only; this is not a measured or independently verified outcome. See [the MVP boundary](docs/MVP-BOUNDARY.md) and [future work](docs/FUTURE-WORK.md).
+All seeded sites, users, weights, readings and vehicle pings are fictional. Telemetry and demo vehicle coordinates are marked `SIMULATED`. No physical devices, live GPS, MQTT, RFID, dispatch, road-network route optimization, SMS, carbon measurement, compliance filing, native mobile app or offline operation is connected. Invitation email is the only outbound channel, is optional, and sends nothing except the single-use invitation link. Carbon-equivalent values are provisional calculations using the illustrative `2.5 kg CO₂e/kg` factor for plastic, paper, glass and metal only; this is not a measured or independently verified outcome. See [the MVP boundary](docs/MVP-BOUNDARY.md) and [future work](docs/FUTURE-WORK.md).
 
 ## Stack
 
@@ -71,6 +71,7 @@ Its local sample database persists in the `wasteops-postgres` named volume. To r
 | `npm run lint`                            | Run ESLint                                                                   |
 | `npm run typecheck`                       | Run strict TypeScript checks                                                 |
 | `npm test`                                | Run domain/unit tests                                                        |
+| `npm run mail:check`                      | Validate the invitation email settings, optionally sending a test message    |
 | `npm run e2e`                             | Run serial Chromium browser and axe accessibility smoke tests                |
 | `npm audit --audit-level=high`            | Check dependency advisories                                                  |
 
@@ -82,7 +83,7 @@ Public: `/` (operations overview), `/login` (staff sign-in), `/signup` (invitati
 
 ## Sign-up, invitations and accounts
 
-1. An Administrator opens **Administration → Invite team member**, enters the person's name, work email and role, and copies the generated single-use link.
+1. An Administrator opens **Administration → Invite team member**, enters the person's name, work email and role, and copies the generated single-use link. When the deployment has invitation email configured, the same link is also emailed to that address; if delivery fails, the console states why and the copied link still works.
 2. The invited person opens `/signup?token=…`, confirms their name and creates a password of at least 12 characters (letters and a number). The token is stored only as a SHA-256 hash, expires after 7 days and is burned on first redemption; every attempt is rate-limited and audited.
 3. The new account is active immediately with the invited role. Anyone can open `/account` to change their password; Administrators can change roles or suspend accounts in **Administration**, with protection against removing the last active administrator or locking themselves out.
 
@@ -91,6 +92,8 @@ Invitations require migration `20261125120000_invitations`; apply it with `npm r
 ## Environment
 
 See `.env.example`. The app expects `POSTGRES_DATABASE_URL`, `AUTH_SECRET`, explicit `AUTH_COOKIE_SECURE`/`AUTH_COOKIE_SAME_SITE` settings and the initial seed account values. `POSTGRES_MIGRATION_DATABASE_URL` is optional and must only be used with the explicit initial-migration gate for an approved isolated/new database; it uses a separate migration role, must target the same database/schema as the runtime URL, and is removed from the Next.js process environment before startup. Never run the gate or seed against Production without a separate approved release. For local HTTP use secure `false` and same-site `lax`. For public HTTPS inside the cross-site Manus Preview frame, set secure `true` and same-site `none` in that preview environment; for a normal first-party HTTPS production site, use secure cookies and an appropriate first-party SameSite policy. Never infer these cookie settings from `NODE_ENV` or an internal proxy request. Third-party-cookie restrictions may still affect embedded Preview.
+
+Invitation email is optional and off until a deployment is given credentials. Use `BREVO_API_KEY` with a verified `MAIL_FROM` sender: it posts over HTTPS, which is the only path that works on a free Render instance because ports 25, 465 and 587 are blocked there. The `SMTP_*` values remain for paid instances. Without either, invitations are created and only the copyable link is produced. See [deployment readiness](docs/DEPLOYMENT.md).
 
 ## Architecture and operations
 
