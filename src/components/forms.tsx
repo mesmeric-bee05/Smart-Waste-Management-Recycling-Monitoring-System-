@@ -485,7 +485,6 @@ export function SimulationControl() {
 }
 
 export function InvitationForm({ mailTransport }: { mailTransport: "brevo" | "smtp" | "none" }) {
-  const mailConfigured = mailTransport !== "none";
   const [state, action, pending] = useActionState(createInvitationAction, blank);
   const linkRef = useRef<HTMLInputElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
