@@ -23,17 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-from pathlib import Path
-
-path = Path("src/components/forms.tsx")
-source = path.read_text()
-line = '  const mailConfigured = mailTransport !== "none";\n'
-if line not in source:
-    raise SystemExit("The expected line is missing; nothing was changed.")
-path.write_text(source.replace(line, "", 1))
-PY
-          if grep -q 'mailConfigured' src/components/forms.tsx; then
+          sed -i '/^  const mailConfigured = mailTransport !== "none";$/d' src/components/forms.tsx
+          if grep -q mailConfigured src/components/forms.tsx; then
             echo 'The binding is still referenced; aborting.' >&2
             exit 1
           fi
