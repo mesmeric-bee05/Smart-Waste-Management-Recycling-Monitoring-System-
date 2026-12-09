@@ -484,7 +484,7 @@ export function SimulationControl() {
   );
 }
 
-export function InvitationForm({ mailTransport }: { mailTransport: "brevo" | "smtp" | "none" }) {
+export function InvitationForm({ mailConfigured }: { mailConfigured: boolean }) {
   const [state, action, pending] = useActionState(createInvitationAction, blank);
   const linkRef = useRef<HTMLInputElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -526,11 +526,9 @@ export function InvitationForm({ mailTransport }: { mailTransport: "brevo" | "sm
           Invite team member
         </strong>
         <span className="muted" style={{ fontSize: 11 }}>
-          {mailTransport === "brevo"
+          {mailConfigured
             ? "Emailed single-use link · expires in 7 days"
-            : mailTransport === "smtp"
-              ? "Single-use link · email set to SMTP · expires in 7 days"
-              : "Single-use link · email not configured"}
+            : "Single-use link · email not configured"}
         </span>
       </summary>
       <div className="panel-body">
@@ -591,37 +589,24 @@ export function InvitationForm({ mailTransport }: { mailTransport: "brevo" | "sm
             </p>
           </div>
         )}
-        {mailTransport !== "brevo" && (
+        {!mailConfigured && (
           <details className="render-guide">
             <summary>
-              <Mail size={14} />
-              {mailTransport === "smtp"
-                ? "Switch invitation email to the Brevo HTTPS API (Render setup)"
-                : "Turn on invitation emails (Render setup)"}
+              <Mail size={14} /> Turn on invitation emails (Render setup)
             </summary>
-            {mailTransport === "smtp" && (
-              <p className="field-help">
-                This deployment is set to send over SMTP. Free Render instances cannot reach ports 25, 465 or
-                587, so those deliveries fail. Adding BREVO_API_KEY below makes sending use HTTPS instead, and
-                Brevo is preferred automatically once the key is present.
-              </p>
-            )}
             <ol>
               <li>
-                Create a free <strong>Brevo</strong> account at <code>brevo.com</code> (300 messages a day)
-                and verify a sender address under <strong>Senders</strong>.
-              </li>
-              <li>
-                In Brevo open <strong>SMTP &amp; API → API keys</strong> and create a key. Brevo shows it only
-                once, so copy it straight away.
+                In your Google Account open <strong>Security → 2-Step Verification → App passwords</strong>{" "}
+                and create a 16-character app password for “Mail”.
               </li>
               <li>
                 In Render open the <strong>wasteops</strong> service, then <strong>Environment</strong>.
               </li>
               <li>
-                Add <code>BREVO_API_KEY</code> with that key, and set <code>MAIL_FROM</code> to the verified
-                sender, for example <code>WasteOps &lt;you@example.com&gt;</code>. Mail travels over HTTPS on
-                port 443, so no SMTP host, port or password is needed.
+                Add <code>SMTP_PASSWORD</code> with that app password, and check <code>SMTP_HOST</code> is{" "}
+                <code>smtp.gmail.com</code>, <code>SMTP_PORT</code> is <code>587</code>,{" "}
+                <code>SMTP_SECURE</code> is <code>false</code>, and <code>SMTP_USER</code> and{" "}
+                <code>MAIL_FROM</code> are filled in.
               </li>
               <li>
                 Save the change and let Render redeploy (about two minutes). This panel then reports that
@@ -629,9 +614,8 @@ export function InvitationForm({ mailTransport }: { mailTransport: "brevo" | "sm
               </li>
             </ol>
             <p className="field-help">
-              Free Render instances cannot reach SMTP ports 25, 465 or 587, which is why the HTTPS API is
-              used. Until a key is added, invitations still work: the single-use link appears above once and
-              you can copy it. Passwords are never emailed.
+              Until then invitations still work: the single-use link appears above once and you can copy it.
+              Passwords are never emailed.
             </p>
           </details>
         )}
