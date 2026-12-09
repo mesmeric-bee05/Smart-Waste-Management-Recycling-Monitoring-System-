@@ -1,11 +1,9 @@
-2026-12-05T23:43:01.848Z captured login-desktop.webp
-2026-12-05T23:43:04.840Z captured report-desktop.webp
-2026-12-05T23:43:07.589Z captured login-phone.webp
-2026-12-05T23:43:19.389Z sign-in finished at /dashboard (signed in: true)
-2026-12-05T23:43:19.390Z page says: WasteOps CIRCULAR OPERATIONS OPERATIONS Overview Collection points Collections Recycling & diversion Telemetry demo Community requests Reports Audit trail Administration Your account Simulation enviro
-2026-12-05T23:43:23.626Z captured dashboard-desktop.webp
-2026-12-05T23:43:27.511Z captured collections-desktop.webp
-2026-12-05T23:43:30.858Z captured reports-desktop.webp
-2026-12-05T23:43:36.840Z captured settings-desktop.webp
-2026-12-05T23:43:40.217Z captured dashboard-phone.webp
-2026-12-05T23:43:40.218Z captured 8 screens: login-desktop.webp, report-desktop.webp, login-phone.webp, dashboard-desktop.webp, collections-desktop.webp, reports-desktop.webp, settings-desktop.webp, dashboard-phone.webp
+2026-12-09T13:55:01.166Z captured login-desktop.webp
+2026-12-09T13:55:04.109Z captured report-desktop.webp
+2026-12-09T13:55:06.978Z captured login-phone.webp
+2026-12-09T13:55:06.978Z no WASTEOPS_EMAIL/WASTEOPS_PASSWORD secrets; public pages only
+2026-12-09T13:55:06.978Z console pages skipped: needs a signed-in session
+2026-12-09T13:55:06.978Z captured 3 screens: login-desktop.webp, report-desktop.webp, login-phone.webp
+no WASTEOPS_EMAIL/WASTEOPS_PASSWORD secrets; public pages only
+console pages skipped: needs a signed-in session
+captured 3 screens: login-desktop.webp, report-desktop.webp, login-phone.webp
