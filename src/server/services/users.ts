@@ -1,4 +1,5 @@
 import * as argon2 from "argon2";
+import { UserFacingError } from "@/server/user-facing-error";
 import {
   passwordChangeSchema,
   userActivationSchema,
@@ -19,7 +20,8 @@ const ARGON2_OPTIONS = {
 export async function inviteUser(raw: unknown) {
   return withActor(["ADMIN"], async (actor) => {
     const input = userInviteSchema.parse(raw);
-    if (input.email === actor.email) throw new Error("Use a separate account for another team member.");
+    if (input.email === actor.email)
+      throw new UserFacingError("Use a separate account for another team member.");
     const passwordHash = await argon2.hash(input.password, {
       type: argon2.argon2id,
       memoryCost: 19456,
@@ -65,9 +67,9 @@ export async function changeOwnPassword(raw: unknown) {
     } catch {
       valid = false;
     }
-    if (!valid) throw new Error("The current password is not correct.");
+    if (!valid) throw new UserFacingError("The current password is not correct.");
     if (input.currentPassword === input.newPassword)
-      throw new Error("Choose a password different from the current one.");
+      throw new UserFacingError("Choose a password different from the current one.");
     const passwordHash = await argon2.hash(input.newPassword, ARGON2_OPTIONS);
     return tenantTransaction(async (tx) => {
       await tx.user.update({
@@ -90,13 +92,13 @@ export async function changeOwnPassword(raw: unknown) {
 export async function updateUserRole(raw: unknown) {
   return withActor(["ADMIN"], async (actor) => {
     const input = userRoleUpdateSchema.parse(raw);
-    if (input.userId === actor.id) throw new Error("You cannot change your own role.");
+    if (input.userId === actor.id) throw new UserFacingError("You cannot change your own role.");
     return tenantTransaction(async (tx) => {
       const target = await tx.user.findFirst({
         where: { id: input.userId, organizationId: actor.organizationId },
         select: { id: true, role: true, isActive: true },
       });
-      if (!target) throw new Error("Team member not found in your organization.");
+      if (!target) throw new UserFacingError("Team member not found in your organization.");
       if (target.role === input.role) return { ok: true };
       if (target.role === "ADMIN" && target.isActive) {
         const remainingAdmins = await tx.user.count({
@@ -107,7 +109,7 @@ export async function updateUserRole(raw: unknown) {
             id: { not: target.id },
           },
         });
-        if (remainingAdmins < 1) throw new Error("Keep at least one active administrator.");
+        if (remainingAdmins < 1) throw new UserFacingError("Keep at least one active administrator.");
       }
       await tx.user.update({ where: { id: target.id }, data: { role: input.role } });
       await writeAudit(tx, {
@@ -127,13 +129,13 @@ export async function updateUserRole(raw: unknown) {
 export async function setUserActive(raw: unknown) {
   return withActor(["ADMIN"], async (actor) => {
     const input = userActivationSchema.parse(raw);
-    if (input.userId === actor.id) throw new Error("You cannot suspend your own account.");
+    if (input.userId === actor.id) throw new UserFacingError("You cannot suspend your own account.");
     return tenantTransaction(async (tx) => {
       const target = await tx.user.findFirst({
         where: { id: input.userId, organizationId: actor.organizationId },
         select: { id: true, role: true, isActive: true },
       });
-      if (!target) throw new Error("Team member not found in your organization.");
+      if (!target) throw new UserFacingError("Team member not found in your organization.");
       if (target.isActive === input.isActive) return { ok: true };
       if (!input.isActive && target.role === "ADMIN") {
         const remainingAdmins = await tx.user.count({
@@ -144,7 +146,7 @@ export async function setUserActive(raw: unknown) {
             id: { not: target.id },
           },
         });
-        if (remainingAdmins < 1) throw new Error("Keep at least one active administrator.");
+        if (remainingAdmins < 1) throw new UserFacingError("Keep at least one active administrator.");
       }
       await tx.user.update({
         where: { id: target.id },
