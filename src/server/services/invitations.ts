@@ -5,6 +5,7 @@ import { prisma, tenantTransaction } from "@/server/db";
 import { withActor } from "@/server/authorization";
 import { writeAudit } from "@/server/audit";
 import { runAsSystem } from "@/server/tenant-context";
+import { UserFacingError } from "@/server/user-facing-error";
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -24,7 +25,7 @@ export async function createInvitation(raw: unknown) {
   return withActor(["ADMIN"], async (actor) => {
     const input = invitationCreateSchema.parse(raw);
     const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
-    if (existing) throw new Error("An account with this email already exists.");
+    if (existing) throw new UserFacingError("An account with this email already exists.");
     const token = randomBytes(32).toString("base64url");
     const invitation = await tenantTransaction(async (tx) => {
       await tx.invitation.deleteMany({
@@ -101,7 +102,7 @@ export async function getInvitationPreview(rawToken: unknown) {
 export async function acceptInvitation(raw: unknown) {
   const input = signupSchema.parse(raw);
   const token = normalizeToken(input.token);
-  if (!token) throw new Error("This invitation link is invalid, already used, or has expired.");
+  if (!token) throw new UserFacingError("This invitation link is invalid, already used, or has expired.");
   const passwordHash = await argon2.hash(input.password, {
     type: argon2.argon2id,
     memoryCost: 19456,
@@ -122,9 +123,9 @@ export async function acceptInvitation(raw: unknown) {
         },
       });
       if (!invitation || invitation.acceptedAt || invitation.expiresAt <= new Date())
-        throw new Error("This invitation link is invalid, already used, or has expired.");
+        throw new UserFacingError("This invitation link is invalid, already used, or has expired.");
       const existing = await tx.user.findUnique({ where: { email: invitation.email }, select: { id: true } });
-      if (existing) throw new Error("An account with this email already exists. Sign in instead.");
+      if (existing) throw new UserFacingError("An account with this email already exists. Sign in instead.");
       const user = await tx.user.create({
         data: {
           organizationId: invitation.organizationId,
@@ -139,7 +140,7 @@ export async function acceptInvitation(raw: unknown) {
         where: { id: invitation.id, acceptedAt: null },
         data: { acceptedAt: new Date() },
       });
-      if (claimed.count !== 1) throw new Error("This invitation was already used.");
+      if (claimed.count !== 1) throw new UserFacingError("This invitation was already used.");
       await writeAudit(tx, {
         organizationId: invitation.organizationId,
         actorId: user.id,

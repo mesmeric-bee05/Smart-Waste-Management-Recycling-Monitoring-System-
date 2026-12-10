@@ -3,13 +3,16 @@ import { prisma, tenantTransaction } from "@/server/db";
 import { withActor } from "@/server/authorization";
 import { allowRequest } from "@/server/rate-limit";
 import { writeAudit } from "@/server/audit";
+import { UserFacingError } from "@/server/user-facing-error";
 
 export async function advanceSimulation() {
   return withActor(["ADMIN", "SUPERVISOR"], async (actor) => {
     const forwardedHeaders = await headers();
     const request = new Request("http://wasteops.local/simulation", { headers: forwardedHeaders });
     if (!(await allowRequest(request, "simulation-tick", 6, 60_000)))
-      throw new Error("Simulation updates are limited to six per minute. Please wait and try again.");
+      throw new UserFacingError(
+        "Simulation updates are limited to six per minute. Please wait and try again.",
+      );
     const now = new Date();
     const points = await prisma.collectionPoint.findMany({
       where: { organizationId: actor.organizationId, isActive: true },
@@ -17,7 +20,7 @@ export async function advanceSimulation() {
       take: 50,
       orderBy: { code: "asc" },
     });
-    if (!points.length) throw new Error("Add a collection point before advancing the simulation.");
+    if (!points.length) throw new UserFacingError("Add a collection point before advancing the simulation.");
     const vehicles = await prisma.vehicle.findMany({
       where: { organizationId: actor.organizationId, isActive: true },
       select: { id: true },
