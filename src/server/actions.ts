@@ -18,13 +18,17 @@ import { acceptInvitation, createInvitation } from "@/server/services/invitation
 import { allowRequest } from "@/server/rate-limit";
 import { isMailConfigured, sendInvitationEmail } from "@/server/mail";
 import { parseScheduleDateAtNoonUtc } from "@/domain/dates";
-import { formatUtcTime } from "@/domain/date-format";
+import { formatUtcDateTime, formatUtcTime } from "@/domain/date-format";
+import { AuthorizationError } from "@/server/authorization";
+import { UserFacingError } from "@/server/user-facing-error";
 
 export type ActionState = { ok: boolean; message: string; link?: string };
 const initialActionState: ActionState = { ok: false, message: "" };
 
 function errorText(error: unknown) {
   if (error instanceof ZodError) return error.issues[0]?.message ?? "Please review the submitted fields.";
+  // Messages written for the user are shown as-is; anything else stays generic.
+  if (error instanceof UserFacingError || error instanceof AuthorizationError) return error.message;
   return "The operation could not be completed. Review the fields or contact an administrator.";
 }
 function get(form: FormData, name: string) {
@@ -248,7 +252,7 @@ export async function createInvitationAction(
         })
       : ({ sent: false, reason: "Email delivery is not configured on this deployment." } as const);
     revalidatePath("/settings");
-    const expiry = formatUtcTime(invitation.expiresAt);
+    const expiry = formatUtcDateTime(invitation.expiresAt);
     const summary = `Invitation for ${invitation.email} (role ${invitation.role.toLowerCase()}, expires ${expiry}).`;
     return {
       ok: true,
