@@ -71,8 +71,8 @@ export function PublicRequestForm() {
         />
       </div>
       <p className="field-help">
-        Do not include emergency, payment, or other sensitive information. This demo intake does not send
-        email or emergency alerts.
+        Do not include emergency, payment, or other sensitive information. This intake does not send email or
+        emergency alerts.
       </p>
       <button className="button button-primary" disabled={pending} type="submit">
         {pending ? "Sending…" : "Send request"}
