@@ -126,7 +126,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
               {collections.length === 0 && (
                 <tr>
                   <td colSpan={6} className="empty-state">
-                    No collection records. Schedule work or seed fictional demo data.
+                    No collection records yet. Schedule the first collection above.
                   </td>
                 </tr>
               )}
