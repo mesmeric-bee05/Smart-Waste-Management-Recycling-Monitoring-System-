@@ -18,7 +18,7 @@ export default async function RecyclingPage() {
       <div className="simulation-banner">
         <span className="badge badge-simulated">ESTIMATE</span>
         <span>
-          Recorded totals include fictional seed data in demo mode. Plastic, paper, glass and metal are only
+          Totals come from manually recorded collection weights. Plastic, paper, glass and metal are only
           potentially recyclable categories. No sorting facility, downstream recovery, landfill diversion, or
           greenhouse-gas outcome is measured by this MVP.
         </span>
