@@ -5,6 +5,7 @@ import { tenantTransaction } from "@/server/db";
 import { withActor } from "@/server/authorization";
 import { writeAudit } from "@/server/audit";
 import { updateCollectionPointLastEmptiedAt } from "@/server/tenant-integrity";
+import { UserFacingError } from "@/server/user-facing-error";
 
 export async function scheduleCollection(raw: unknown) {
   return withActor(["ADMIN", "SUPERVISOR"], async (actor) => {
@@ -15,13 +16,14 @@ export async function scheduleCollection(raw: unknown) {
         where: { id: input.pointId, organizationId: actor.organizationId, isActive: true },
         select: { id: true },
       });
-      if (!point) throw new Error("Choose an active collection point in your organization.");
+      if (!point) throw new UserFacingError("Choose an active collection point in your organization.");
       if (collectorId) {
         const collector = await tx.user.findFirst({
           where: { id: collectorId, organizationId: actor.organizationId, role: "COLLECTOR", isActive: true },
           select: { id: true },
         });
-        if (!collector) throw new Error("The selected collector is not active in your organization.");
+        if (!collector)
+          throw new UserFacingError("The selected collector is not active in your organization.");
       }
       const collection = await tx.collection.create({
         data: {
@@ -57,9 +59,9 @@ export async function startCollection(raw: unknown) {
 export async function markCollectionException(raw: unknown) {
   return withActor(["ADMIN", "SUPERVISOR", "COLLECTOR"], async (actor) => {
     const parsed = statusSchema.parse(raw);
-    if (parsed.nextStatus === "IN_PROGRESS") throw new Error("Choose a valid exception status.");
+    if (parsed.nextStatus === "IN_PROGRESS") throw new UserFacingError("Choose a valid exception status.");
     if (actor.role === "COLLECTOR" && parsed.nextStatus !== "MISSED")
-      throw new Error("Collectors may mark only their own assigned collections as missed.");
+      throw new UserFacingError("Collectors may mark only their own assigned collections as missed.");
     return transition(actor, parsed.collectionId, parsed.nextStatus);
   });
 }
@@ -71,11 +73,11 @@ async function transition(
 ) {
   return tenantTransaction(async (tx) => {
     const current = await tx.collection.findFirst({ where: { id, organizationId: actor.organizationId } });
-    if (!current) throw new Error("Collection not found.");
+    if (!current) throw new UserFacingError("Collection not found.");
     if (actor.role === "COLLECTOR" && current.assignedCollectorId !== actor.id)
-      throw new Error("Collectors can update only their own assigned collections.");
+      throw new UserFacingError("Collectors can update only their own assigned collections.");
     if (!canTransition(current.status, next))
-      throw new Error(`This collection cannot move from ${current.status} to ${next}.`);
+      throw new UserFacingError(`This collection cannot move from ${current.status} to ${next}.`);
     const now = new Date();
     const updated = await tx.collection.update({
       where: { id: current.id, organizationId: actor.organizationId, status: current.status },
@@ -107,10 +109,11 @@ export async function completeCollection(raw: unknown) {
       const current = await tx.collection.findFirst({
         where: { id: input.collectionId, organizationId: actor.organizationId },
       });
-      if (!current) throw new Error("Collection not found.");
+      if (!current) throw new UserFacingError("Collection not found.");
       if (actor.role === "COLLECTOR" && current.assignedCollectorId !== actor.id)
-        throw new Error("Collectors can complete only their own assigned collections.");
-      if (current.status !== "IN_PROGRESS") throw new Error("Start the collection before completing it.");
+        throw new UserFacingError("Collectors can complete only their own assigned collections.");
+      if (current.status !== "IN_PROGRESS")
+        throw new UserFacingError("Start the collection before completing it.");
       const estimate = estimatedCo2eKg(materials);
       const updated = await tx.collection.update({
         where: { id: current.id, organizationId: actor.organizationId, status: "IN_PROGRESS" },
