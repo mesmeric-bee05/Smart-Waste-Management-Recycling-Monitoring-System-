@@ -3,6 +3,7 @@ import { prisma, tenantTransaction } from "@/server/db";
 import { withActor } from "@/server/authorization";
 import { writeAudit } from "@/server/audit";
 import { runAsSystem, runWithTenant } from "@/server/tenant-context";
+import { UserFacingError } from "@/server/user-facing-error";
 
 const DEFAULT_ORGANIZATION_SLUG = "wasteops-demo";
 
@@ -16,7 +17,7 @@ export async function createPublicRequest(raw: unknown) {
       select: { id: true },
     }),
   );
-  if (!organization) throw new Error("Public request intake is not configured.");
+  if (!organization) throw new UserFacingError("Public request intake is not configured.");
   const pointId = input.pointId || null;
   return runWithTenant(organization.id, () =>
     tenantTransaction(async (tx) => {
@@ -25,7 +26,7 @@ export async function createPublicRequest(raw: unknown) {
           where: { id: pointId, organizationId: organization.id, isActive: true },
           select: { id: true },
         });
-        if (!point) throw new Error("Choose a valid collection point.");
+        if (!point) throw new UserFacingError("Choose a valid collection point.");
       }
       const result = await tx.collectionRequest.create({
         data: {
@@ -56,7 +57,7 @@ export async function updateRequest(raw: unknown) {
       const current = await tx.collectionRequest.findFirst({
         where: { id: input.requestId, organizationId: actor.organizationId },
       });
-      if (!current) throw new Error("Request not found.");
+      if (!current) throw new UserFacingError("Request not found.");
       const allowed: readonly string[] =
         current.status === "OPEN"
           ? ["ACKNOWLEDGED", "REJECTED"]
@@ -64,7 +65,7 @@ export async function updateRequest(raw: unknown) {
             ? ["RESOLVED", "REJECTED"]
             : [];
       if (!allowed.includes(input.nextStatus))
-        throw new Error(`This request cannot move from ${current.status} to ${input.nextStatus}.`);
+        throw new UserFacingError(`This request cannot move from ${current.status} to ${input.nextStatus}.`);
       const terminal = input.nextStatus === "RESOLVED" || input.nextStatus === "REJECTED";
       const updated = await tx.collectionRequest.update({
         where: { id: current.id },
