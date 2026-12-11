@@ -34,9 +34,6 @@ export async function ConsoleShell({
         <header className="topbar">
           <Breadcrumb />
           <div className="topbar-right">
-            <span className="top-status">
-              <span className="status-dot" aria-hidden="true" /> DEMO DATA
-            </span>
             <div className="user-chip">
               <span className="avatar" aria-hidden="true">
                 {initials}
