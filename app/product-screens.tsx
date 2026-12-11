@@ -91,8 +91,8 @@ export function ProductScreens() {
             <h2 id="lo-screens-title">Screens from the running app.</h2>
           </div>
           <p>
-            Captured from this deployment by a scheduled job — not drawn as mockups. Figures come from the
-            demo workspace, which is labelled <strong>DEMO DATA</strong> on every console page.
+            Captured from this deployment by a scheduled job — not drawn as mockups. The figures are the
+            records that deployment held at capture time.
           </p>
         </div>
 
