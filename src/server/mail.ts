@@ -64,7 +64,12 @@ export function isMailConfigured() {
 }
 
 /** Posts one message to Brevo's HTTPS API; port 443 is never blocked. */
-async function sendViaBrevo(input: { to: string; subject: string; text: string; html: string }) {
+async function sendViaBrevo(input: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<string | null> {
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -81,9 +86,33 @@ async function sendViaBrevo(input: { to: string; subject: string; text: string; 
     }),
     signal: AbortSignal.timeout(20_000),
   });
-  if (response.ok) return;
-  const detail = await response.text().catch(() => "");
-  throw new Error(`Brevo responded ${response.status}: ${detail.slice(0, 240)}`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Brevo responded ${response.status}: ${detail.slice(0, 240)}`);
+  }
+  const body = (await response.json().catch(() => null)) as { messageId?: string } | null;
+  return typeof body?.messageId === "string" ? body.messageId : null;
+}
+
+/**
+ * Asks Brevo what happened to a message it accepted. A 2xx answer only means
+ * the message was queued, so a blocked or invalid message would otherwise be
+ * reported as sent. Returns null when the answer is unknown.
+ */
+async function brevoDeliveryStatus(to: string, messageId: string | null): Promise<string | null> {
+  const query = new URLSearchParams({ email: to, limit: "1" });
+  if (messageId) query.set("messageId", messageId);
+  try {
+    const response = await fetch(`https://api.brevo.com/v3/smtp/emails?${query.toString()}`, {
+      headers: { "api-key": brevoKey(), accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { transactionalEmails?: Array<{ status?: string }> };
+    return body.transactionalEmails?.[0]?.status ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -151,11 +180,11 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
 
   const role = input.role.toLowerCase();
   const expiry = formatExpiry(input.expiresAt);
-  const subject = `${input.inviterName} invited you to ${input.organizationName} on WasteOps`;
+  const subject = `${input.inviterName} invited you to ${input.organizationName}`;
   const text = [
     `Hello ${input.fullName},`,
     "",
-    `${input.inviterName} invited you to join ${input.organizationName} on WasteOps as ${role}.`,
+    `${input.inviterName} invited you to join ${input.organizationName} as ${role}.`,
     "",
     "Set your password using this single-use link:",
     input.acceptUrl,
@@ -167,7 +196,7 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
   <p>Hello ${escapeHtml(input.fullName)},</p>
   <p><strong>${escapeHtml(input.inviterName)}</strong> invited you to join <strong>${escapeHtml(
     input.organizationName,
-  )}</strong> on WasteOps as ${escapeHtml(role)}.</p>
+  )}</strong> as ${escapeHtml(role)}.</p>
   <p><a href="${escapeHtml(
     input.acceptUrl,
   )}" style="display:inline-block;padding:11px 18px;border-radius:8px;background:#146b3a;color:#ffffff;text-decoration:none;font-weight:600">Set your password</a></p>
@@ -179,7 +208,21 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
 
   try {
     if (brevoKey()) {
-      await sendViaBrevo({ to: input.to, subject, text, html });
+      const messageId = await sendViaBrevo({ to: input.to, subject, text, html });
+      // Brevo queues a message before it knows the outcome, so ask for the
+      // result instead of promising an email that may be blocked.
+      if (messageId) {
+        await new Promise((resolve) => setTimeout(resolve, 2_500));
+        const status = await brevoDeliveryStatus(input.to, messageId);
+        if (
+          status &&
+          ["blocked", "error", "invalid", "invalid_email", "hard_bounce", "spam"].includes(status)
+        )
+          return {
+            sent: false,
+            reason: `The invitation email was not delivered: Brevo reports "${status}". Check the sender address under Senders, and the message under Transactional → Email logs in Brevo.`,
+          };
+      }
     } else {
       await getTransporter().sendMail({
         from: fromAddress(),
