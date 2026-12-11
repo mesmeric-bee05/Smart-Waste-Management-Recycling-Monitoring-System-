@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Users, UserCog } from "lucide-react";
 import { formatUtcDateTime } from "@/domain/date-format";
 import { getUsers } from "@/server/services/queries";
@@ -11,7 +12,8 @@ import { mailTransport } from "@/server/mail";
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   const params = await searchParams;
   const actor = await requirePageActor(["ADMIN"]);
-  const usersPage = await getUsers(parsePageParams(params));
+  const showSuspended = params.status === "all";
+  const usersPage = await getUsers(parsePageParams(params), { includeSuspended: showSuspended });
   const users = usersPage.items;
   return (
     <>
@@ -32,7 +34,20 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div>
             <h2 className="panel-title">Team accounts</h2>
             <p className="panel-subtitle">
-              Role changes and suspensions are audited. You cannot change or suspend your own account.
+              Role changes and suspensions are audited. You cannot change or suspend your own account.{" "}
+              {usersPage.suspendedTotal > 0 &&
+                (showSuspended ? (
+                  <>
+                    {" "}
+                    Suspended accounts are included. <Link href="/settings">Show active accounts only</Link>
+                  </>
+                ) : (
+                  <>
+                    {" "}
+                    Suspended accounts are hidden.{" "}
+                    <Link href="/settings?status=all">Show suspended ({usersPage.suspendedTotal})</Link>
+                  </>
+                ))}
             </p>
           </div>
           <span className="badge badge-neutral">
@@ -89,7 +104,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               {users.length === 0 && (
                 <tr>
                   <td colSpan={6} className="empty-state">
-                    No team accounts found.
+                    No team accounts found.{" "}
+                    {usersPage.suspendedTotal > 0 && !showSuspended ? "Suspended accounts are hidden." : ""}
                   </td>
                 </tr>
               )}
