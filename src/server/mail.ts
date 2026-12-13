@@ -63,8 +63,61 @@ export function isMailConfigured() {
   return mailTransport() !== "none";
 }
 
+type BrevoSender = { name: string; email: string };
+
+let senderCache: { at: number; sender: BrevoSender | null } = { at: 0, sender: null };
+const SENDER_CACHE_MS = 10 * 60_000;
+
+/**
+ * Brevo only delivers from a sender address that is verified on the account.
+ * It still answers a bad sender with a queued message and fails later, so the
+ * app checks the account first and falls back to a verified address instead of
+ * reporting a delivery that never happens.
+ */
+async function brevoSender(): Promise<BrevoSender | null> {
+  const configured = senderIdentity();
+  if (
+    senderCache.sender &&
+    senderCache.sender.email === configured.email &&
+    Date.now() - senderCache.at < SENDER_CACHE_MS
+  )
+    return senderCache.sender;
+  if (senderCache.sender && Date.now() - senderCache.at < SENDER_CACHE_MS) return senderCache.sender;
+  try {
+    const response = await fetch("https://api.brevo.com/v3/senders", {
+      headers: { "api-key": brevoKey(), accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) return senderCache.sender;
+    const body = (await response.json()) as {
+      senders?: Array<{ name?: string; email?: string; active?: boolean }>;
+    };
+    const active = (body.senders ?? []).filter((item) => item.active !== false && item.email);
+    const wanted = configured.email.toLowerCase();
+    const match = active.find((item) => item.email!.toLowerCase() === wanted);
+    if (!match && active.length === 0) {
+      senderCache = { at: Date.now(), sender: null };
+      return null;
+    }
+    const chosen = match ?? active[0];
+    if (!match)
+      console.warn(
+        `[mail] MAIL_FROM ${configured.email} is not a verified Brevo sender; sending from ${chosen!.email} instead. Verify the address under Senders in Brevo to change this.`,
+      );
+    const sender: BrevoSender = {
+      name: match ? configured.name : chosen!.name?.trim() || configured.name,
+      email: chosen!.email!.trim(),
+    };
+    senderCache = { at: Date.now(), sender };
+    return sender;
+  } catch {
+    return senderCache.sender;
+  }
+}
+
 /** Posts one message to Brevo's HTTPS API; port 443 is never blocked. */
 async function sendViaBrevo(input: {
+  sender: BrevoSender;
   to: string;
   subject: string;
   text: string;
@@ -78,7 +131,7 @@ async function sendViaBrevo(input: {
       accept: "application/json",
     },
     body: JSON.stringify({
-      sender: senderIdentity(),
+      sender: input.sender,
       to: [{ email: input.to }],
       subject: input.subject,
       textContent: input.text,
@@ -96,8 +149,8 @@ async function sendViaBrevo(input: {
 
 /**
  * Asks Brevo what happened to a message it accepted. A 2xx answer only means
- * the message was queued, so a blocked or invalid message would otherwise be
- * reported as sent. Returns null when the answer is unknown.
+ * the message was queued, so a blocked message would otherwise be reported as
+ * sent. Returns null when the outcome is still unknown.
  */
 async function brevoDeliveryStatus(to: string, messageId: string | null): Promise<string | null> {
   const query = new URLSearchParams({ email: to, limit: "1" });
@@ -108,8 +161,22 @@ async function brevoDeliveryStatus(to: string, messageId: string | null): Promis
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) return null;
-    const body = (await response.json()) as { transactionalEmails?: Array<{ status?: string }> };
-    return body.transactionalEmails?.[0]?.status ?? null;
+    const body = (await response.json()) as {
+      transactionalEmails?: Array<{ uuid?: string }>;
+    };
+    const uuid = body.transactionalEmails?.[0]?.uuid;
+    if (!uuid) return null;
+    const detail = await fetch(`https://api.brevo.com/v3/smtp/emails/${uuid}`, {
+      headers: { "api-key": brevoKey(), accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!detail.ok) return null;
+    const events = (await detail.json()) as { events?: Array<{ name?: string }> };
+    const names = (events.events ?? []).map((event) => (event.name ?? "").toLowerCase());
+    if (names.some((name) => ["error", "blocked", "hard_bounce", "invalid", "spam", "invalid_email"].includes(name)))
+      return "error";
+    if (names.includes("delivered")) return "delivered";
+    return names.includes("request") || names.includes("sent") || names.includes("queued") ? "sent" : null;
   } catch {
     return null;
   }
@@ -208,19 +275,29 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
 
   try {
     if (brevoKey()) {
-      const messageId = await sendViaBrevo({ to: input.to, subject, text, html });
+      const sender = await brevoSender();
+      if (!sender)
+        return {
+          sent: false,
+          reason:
+            "The invitation email could not be sent: Brevo has no verified sender for this account. Add and verify an address under Senders in Brevo, then set MAIL_FROM to it.",
+        };
+      const messageId = await sendViaBrevo({
+        sender,
+        to: input.to,
+        subject,
+        text,
+        html,
+      });
       // Brevo queues a message before it knows the outcome, so ask for the
       // result instead of promising an email that may be blocked.
       if (messageId) {
-        await new Promise((resolve) => setTimeout(resolve, 2_500));
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
         const status = await brevoDeliveryStatus(input.to, messageId);
-        if (
-          status &&
-          ["blocked", "error", "invalid", "invalid_email", "hard_bounce", "spam"].includes(status)
-        )
+        if (status === "error")
           return {
             sent: false,
-            reason: `The invitation email was not delivered: Brevo reports "${status}". Check the sender address under Senders, and the message under Transactional → Email logs in Brevo.`,
+            reason: `The invitation email was not delivered: Brevo reports an error for this message (it was sent from ${sender.email}). Check Senders and Transactional → Email logs in Brevo.`,
           };
       }
     } else {
