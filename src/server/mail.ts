@@ -68,51 +68,59 @@ type BrevoSender = { name: string; email: string };
 let senderCache: { at: number; sender: BrevoSender | null } = { at: 0, sender: null };
 const SENDER_CACHE_MS = 10 * 60_000;
 
+/** Event names Brevo writes when it failed to hand a message to a recipient. */
+const FAILED_EVENTS = ["error", "blocked", "hard_bounce", "invalid", "spam", "invalid_email"];
+
 /**
  * Brevo only delivers from a sender address that is verified on the account.
  * It still answers a bad sender with a queued message and fails later, so the
  * app checks the account first and falls back to a verified address instead of
  * reporting a delivery that never happens.
  */
-async function brevoSender(): Promise<BrevoSender | null> {
+type SenderChoice = { sender: BrevoSender | null; lookupError: string | null };
+
+async function brevoSender(): Promise<SenderChoice> {
   const configured = senderIdentity();
-  if (
-    senderCache.sender &&
-    senderCache.sender.email === configured.email &&
-    Date.now() - senderCache.at < SENDER_CACHE_MS
-  )
-    return senderCache.sender;
-  if (senderCache.sender && Date.now() - senderCache.at < SENDER_CACHE_MS) return senderCache.sender;
-  try {
-    const response = await fetch("https://api.brevo.com/v3/senders", {
-      headers: { "api-key": brevoKey(), accept: "application/json" },
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!response.ok) return senderCache.sender;
-    const body = (await response.json()) as {
-      senders?: Array<{ name?: string; email?: string; active?: boolean }>;
-    };
-    const active = (body.senders ?? []).filter((item) => item.active !== false && item.email);
-    const wanted = configured.email.toLowerCase();
-    const match = active.find((item) => item.email!.toLowerCase() === wanted);
-    if (!match && active.length === 0) {
-      senderCache = { at: Date.now(), sender: null };
-      return null;
+  if (senderCache.sender && Date.now() - senderCache.at < SENDER_CACHE_MS)
+    return { sender: senderCache.sender, lookupError: null };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch("https://api.brevo.com/v3/senders", {
+        headers: { "api-key": brevoKey(), accept: "application/json" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) {
+        console.warn(`[mail] Brevo sender lookup failed with HTTP ${response.status}.`);
+        return { sender: configured, lookupError: `HTTP ${response.status}` };
+      }
+      const body = (await response.json()) as {
+        senders?: Array<{ name?: string; email?: string; active?: boolean }>;
+      };
+      const active = (body.senders ?? []).filter((item) => item.active !== false && item.email);
+      const wanted = configured.email.toLowerCase();
+      const match = active.find((item) => item.email!.toLowerCase() === wanted);
+      if (!active.length) {
+        senderCache = { at: Date.now(), sender: null };
+        return { sender: null, lookupError: null };
+      }
+      const chosen = match ?? active[0]!;
+      if (!match)
+        console.warn(
+          `[mail] MAIL_FROM ${configured.email} is not a verified Brevo sender; sending from ${chosen.email} instead. Verify the address under Senders in Brevo to change this.`,
+        );
+      const sender: BrevoSender = {
+        name: match ? configured.name : (chosen.name?.trim() ?? "") || configured.name,
+        email: chosen.email!.trim(),
+      };
+      senderCache = { at: Date.now(), sender };
+      return { sender, lookupError: null };
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "unknown error";
+      console.warn(`[mail] Brevo sender lookup failed: ${detail}`);
+      if (attempt === 1) return { sender: configured, lookupError: detail };
     }
-    const chosen = match ?? active[0];
-    if (!match)
-      console.warn(
-        `[mail] MAIL_FROM ${configured.email} is not a verified Brevo sender; sending from ${chosen!.email} instead. Verify the address under Senders in Brevo to change this.`,
-      );
-    const sender: BrevoSender = {
-      name: match ? configured.name : chosen!.name?.trim() || configured.name,
-      email: chosen!.email!.trim(),
-    };
-    senderCache = { at: Date.now(), sender };
-    return sender;
-  } catch {
-    return senderCache.sender;
   }
+  return { sender: configured, lookupError: "lookup failed" };
 }
 
 /** Posts one message to Brevo's HTTPS API; port 443 is never blocked. */
@@ -173,8 +181,7 @@ async function brevoDeliveryStatus(to: string, messageId: string | null): Promis
     if (!detail.ok) return null;
     const events = (await detail.json()) as { events?: Array<{ name?: string }> };
     const names = (events.events ?? []).map((event) => (event.name ?? "").toLowerCase());
-    if (names.some((name) => ["error", "blocked", "hard_bounce", "invalid", "spam", "invalid_email"].includes(name)))
-      return "error";
+    if (names.some((name) => FAILED_EVENTS.includes(name))) return "error";
     if (names.includes("delivered")) return "delivered";
     return names.includes("request") || names.includes("sent") || names.includes("queued") ? "sent" : null;
   } catch {
@@ -203,6 +210,8 @@ function describeDeliveryFailure(error: unknown) {
     return "The invitation email could not be sent: the mail server rejected the sign-in. SMTP_USER must be the full Gmail address and SMTP_PASSWORD a 16-character Google app password.";
   if (responseCode === 550 || responseCode === 553)
     return "The invitation email could not be sent: the provider rejected the sender address. MAIL_FROM must be verified with the provider.";
+  if (/Brevo responded \d{3}/.test(message))
+    return `The invitation email could not be sent: ${message.slice(0, 300)}. Check the sender under Senders in Brevo.`;
   return "The invitation email could not be sent (the mail server rejected it).";
 }
 
@@ -275,13 +284,17 @@ export async function sendInvitationEmail(input: InvitationEmail): Promise<Deliv
 
   try {
     if (brevoKey()) {
-      const sender = await brevoSender();
+      const { sender, lookupError } = await brevoSender();
       if (!sender)
         return {
           sent: false,
           reason:
-            "The invitation email could not be sent: Brevo has no verified sender for this account. Add and verify an address under Senders in Brevo, then set MAIL_FROM to it.",
+            "The invitation email could not be sent: the Brevo account has no verified sender. Add and verify an address under Senders in Brevo, then set MAIL_FROM to it.",
         };
+      if (lookupError)
+        console.warn(
+          `[mail] Continuing with MAIL_FROM ${sender.email} after a ${lookupError} sender lookup.`,
+        );
       const messageId = await sendViaBrevo({
         sender,
         to: input.to,
