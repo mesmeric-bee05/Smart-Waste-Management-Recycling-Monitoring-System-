@@ -173,7 +173,23 @@ function buildPdf(
   return React.createElement(Document, null, summaryPage, ...tablePages);
 }
 
+// A free Render instance has one shared vCPU. Two report renders at the same moment
+// starve the database call that revalidates the signed-in user, which surfaced as a
+// 500 for one of the two downloads. PDF work now runs one at a time; CSV stays parallel.
+let pdfQueue: Promise<unknown> = Promise.resolve();
+
+function withPdfLock<T>(work: () => Promise<T>): Promise<T> {
+  const run = pdfQueue.then(work, work);
+  pdfQueue = run.catch(() => undefined);
+  return run;
+}
+
 export async function GET(request: Request) {
+  const format = new URL(request.url).searchParams.get("format");
+  return format === "pdf" ? withPdfLock(() => handleExport(request)) : handleExport(request);
+}
+
+async function handleExport(request: Request) {
   let actor;
   try {
     actor = await requireActor(["ADMIN", "SUPERVISOR"]);
